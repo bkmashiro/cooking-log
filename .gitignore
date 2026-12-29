@@ -1,3 +1,7 @@
 site/dist/
 site/node_modules/
 site/.astro/
+mcp-worker/node_modules/
+mcp-worker/.wrangler/
+mcp-worker/.dev.vars
+mcp-worker/dist/

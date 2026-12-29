@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cooking-log-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-03-26",
+  // Disable workers.dev and preview URLs so the worker is ONLY reachable
+  // via the custom route below. Static site assets on wok.yuzhes.com/*
+  // never invoke this worker (zero cost for static traffic).
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {
+    "GITHUB_OWNER": "bkmashiro",
+    "GITHUB_REPO": "cooking-log",
+    "GITHUB_BRANCH": "main"
+  },
+  // Bind ONLY /mcp/* on wok.yuzhes.com.
+  // The secret token path segment (/mcp/<MCP_TOKEN>) is validated inside the
+  // worker against the MCP_TOKEN secret — never commit the token here.
+  "routes": [
+    {
+      "pattern": "wok.yuzhes.com/mcp/*",
+      "zone_name": "yuzhes.com"
+    }
+  ]
+}

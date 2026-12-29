@@ -1,9 +1,9 @@
 name: 🧮 Scale Recipe Ingredients
 
+# Ingredient scaling tables are now generated inline by the Cloudflare Worker
+# MCP server (mcp-worker/) in the same commit. Keep this workflow as a manual
+# backfill/fallback trigger only.
 on:
-  push:
-    paths:
-      - 'dishes/**.md'
   workflow_dispatch:
     inputs:
       all:
