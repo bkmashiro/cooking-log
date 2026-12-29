@@ -35,7 +35,7 @@ const hreflangMap: Record<Lang, string> = { zh: 'zh-CN', en: 'en-US', ja: 'ja-JP
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0d1117" />
+    <meta name="theme-color" content="#F6F2EA" />
 
     <!-- Primary -->
     <title>{title} — {t.siteTitle}</title>
@@ -73,18 +73,30 @@ const hreflangMap: Record<Lang, string> = { zh: 'zh-CN', en: 'en-US', ja: 'ja-JP
       <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     )}
 
-    <!-- Fonts -->
+    <!-- Fonts: Editorial Serif + Humanist Sans + Tabular Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Noto+Serif+JP:wght@500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <header class="site-header">
       <div class="site-header-inner">
         <div class="brand">
           <a href={`/${lang}/`}>
-            <span class="brand-mark" aria-hidden="true">🔥</span>
-            <span>{t.siteTitle}</span>
+            <span class="brand-seal" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 13h18" />
+                <path d="M5 13a7 7 0 0 0 14 0" />
+                <path d="M19 13l2.5-1.5" />
+                <path d="M9 8.5c0-1.5 1-2.5 1-4" />
+                <path d="M12.5 9c0-1.8 1.2-2.8 1.2-4.5" />
+                <path d="M15.8 8.5c0-1.2.8-2 .8-3.2" />
+              </svg>
+            </span>
+            <span class="brand-text">{t.siteTitle}</span>
           </a>
         </div>
         <nav class="lang-switcher" aria-label="Language">
@@ -105,9 +117,13 @@ const hreflangMap: Record<Lang, string> = { zh: 'zh-CN', en: 'en-US', ja: 'ja-JP
     </main>
     <footer class="site-footer">
       <div class="site-footer-inner">
-        <span>{t.siteTitle} · wok.yuzhes.com</span>
-        <a href="https://github.com/bkmashiro/cooking-log" target="_blank" rel="noopener noreferrer">
-          GitHub ↗
+        <div class="footer-colophon">
+          <span class="footer-brand">{t.siteTitle}</span>
+          <span class="footer-sep" aria-hidden="true">·</span>
+          <span class="footer-domain">wok.yuzhes.com</span>
+        </div>
+        <a class="footer-link" href="https://github.com/bkmashiro/cooking-log" target="_blank" rel="noopener noreferrer">
+          GitHub <span aria-hidden="true">↗</span>
         </a>
       </div>
     </footer>

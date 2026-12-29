@@ -22,6 +22,11 @@ const { dish } = Astro.props as { dish: Dish };
 
 const t = i18n[lang];
 const dishName = dish.recipe.dish[lang] || dish.recipe.dish.zh;
+const altNames = LANGS
+  .filter(l => l !== lang)
+  .map(l => dish.recipe.dish[l])
+  .filter(Boolean)
+  .filter(n => n !== dishName);
 const prose = dish.prose[lang] || dish.prose.zh;
 const siteUrl = 'https://wok.yuzhes.com';
 const categoryLabel = dish.recipe.category ? getCategoryLabel(dish.recipe.category, lang) : '';
@@ -57,31 +62,49 @@ const cleaned = prose
 
 let rawHtml = marked.parse(cleaned) as string;
 
-// Add semantic anchor IDs to standard H2 sections + wrap tables for horizontal scroll on mobile
+// Add semantic anchor IDs & wrap H2 sections into distinct editorial cards (method / tips / feedback)
 const sectionAnchors: { id: string; label: string }[] = [];
 if (ingredientData.length > 0) {
   sectionAnchors.push({ id: 'ingredients', label: t.jumpIngredients });
 }
 
 rawHtml = rawHtml
-  .replace(/<h2>([\s\S]*?)<\/h2>/g, (match, headingHtml: string) => {
-    const text = headingHtml.replace(/<[^>]+>/g, '').trim();
-    let id = '';
-    if (/^(做法|Method|作り方)/i.test(text)) {
-      id = 'method';
-      sectionAnchors.push({ id, label: t.jumpMethod });
-    } else if (/^(注意要点|Key Tips|ポイント)/i.test(text)) {
-      id = 'tips';
-      sectionAnchors.push({ id, label: t.jumpTips });
-    } else if (/^(反馈|Feedback|フィードバック)/i.test(text)) {
-      id = 'feedback';
-      sectionAnchors.push({ id, label: t.jumpFeedback });
-    }
-    return id ? `<h2 id="${id}">${headingHtml}</h2>` : match;
-  })
-  .replace(/<table>([\s\S]*?)<\/table>/g, '<div class="table-scroll"><table>$1</table></div>');
+  .replace(/<table>([\s\S]*?)<\/table>/g, '<div class="table-scroll"><table>$1</table></div>')
+  .replace(/<li>(\s*(?:\p{Extended_Pictographic}|[\u2600-\u27BF]))/gu, '<li class="li-has-icon">$1');
 
-const htmlContent = rawHtml;
+// Split HTML by <h2> so each major section gets its own semantic container
+const h2Parts = rawHtml.split(/(?=<h2>)/i);
+const wrappedSections = h2Parts.map(part => {
+  const trimmed = part.trim();
+  if (!trimmed) return '';
+  const h2Match = trimmed.match(/^<h2>([\s\S]*?)<\/h2>([\s\S]*)$/i);
+  if (!h2Match) return `<div class="recipe-intro">${trimmed}</div>`;
+
+  const headingHtml = h2Match[1];
+  const bodyHtml = h2Match[2].replace(/^\s*<hr\s*\/?>\s*/i, '').replace(/\s*<hr\s*\/?>\s*$/i, '');
+  const text = headingHtml.replace(/<[^>]+>/g, '').trim();
+
+  let id = '';
+  let variant = 'default';
+  if (/^(做法|Method|作り方)/i.test(text)) {
+    id = 'method';
+    variant = 'method';
+    sectionAnchors.push({ id, label: t.jumpMethod });
+  } else if (/^(注意要点|Key Tips|ポイント)/i.test(text)) {
+    id = 'tips';
+    variant = 'tips';
+    sectionAnchors.push({ id, label: t.jumpTips });
+  } else if (/^(反馈|Feedback|フィードバック)/i.test(text)) {
+    id = 'feedback';
+    variant = 'feedback';
+    sectionAnchors.push({ id, label: t.jumpFeedback });
+  }
+
+  const idAttr = id ? ` id="${id}"` : '';
+  return `<section${idAttr} class="recipe-section recipe-section--${variant}"><h2 class="recipe-section-title">${headingHtml}</h2><div class="recipe-section-body">${bodyHtml}</div></section>`;
+});
+
+const htmlContent = wrappedSections.join('\n');
 
 // ── Extract numbered steps from prose (before {{N}} substitution) ──────────
 const cookingSteps: string[] = [];
@@ -133,28 +156,28 @@ const scalerI18n = {
 
 const cookingI18n = {
   zh: {
-    enterCooking: '🍳 进入烹饪模式', prepMode: '备菜模式', cookMode: '烹饪模式',
+    enterCooking: '进入烹饪模式', prepMode: '备菜模式', cookMode: '烹饪模式',
     prepReady: '已备好', startCooking: '开始烹饪 →',
     prev: '← 上一步', next: '下一步 →', done: '完成！', exit: '✕',
     step: '步骤', of: '/', timer: '计时器', start: '开始', pause: '暂停',
     reset: '重置', min: '分钟', timerDone: '时间到！',
-    allPrepped: '所有食材已备好', tapToExpand: '⏱ 计时器', toTaste: '适量', servUnit: '人份',
+    allPrepped: '所有食材已备好', tapToExpand: '计时器', toTaste: '适量', servUnit: '人份',
   },
   en: {
-    enterCooking: '🍳 Enter Cooking Mode', prepMode: 'Prep Mode', cookMode: 'Cook Mode',
+    enterCooking: 'Enter Cooking Mode', prepMode: 'Prep Mode', cookMode: 'Cook Mode',
     prepReady: 'prepped', startCooking: 'Start Cooking →',
     prev: '← Prev', next: 'Next →', done: 'Done!', exit: '✕',
     step: 'Step', of: '/', timer: 'Timer', start: 'Start', pause: 'Pause',
     reset: 'Reset', min: 'min', timerDone: "Time's up!",
-    allPrepped: 'All ingredients prepped!', tapToExpand: '⏱ Timer', toTaste: 'to taste', servUnit: ' srv',
+    allPrepped: 'All ingredients prepped!', tapToExpand: 'Timer', toTaste: 'to taste', servUnit: ' srv',
   },
   ja: {
-    enterCooking: '🍳 調理モードへ', prepMode: '下準備モード', cookMode: '調理モード',
+    enterCooking: '調理モードへ', prepMode: '下準備モード', cookMode: '調理モード',
     prepReady: '準備完了', startCooking: '調理開始 →',
     prev: '← 前へ', next: '次へ →', done: '完成！', exit: '✕',
     step: 'ステップ', of: '/', timer: 'タイマー', start: '開始', pause: '一時停止',
     reset: 'リセット', min: '分', timerDone: '時間切れ！',
-    allPrepped: '食材の準備完了！', tapToExpand: '⏱ タイマー', toTaste: '適量', servUnit: '人前',
+    allPrepped: '食材の準備完了！', tapToExpand: 'タイマー', toTaste: '適量', servUnit: '人前',
   },
 }[lang];
 
@@ -178,47 +201,84 @@ const jsonLd = {
 <Layout lang={lang} title={dishName} description={`${dishName} — ${t.tagline}`}
         slug={dish.urlSlug} alternates={alternates} jsonLd={jsonLd}>
   <div class="dish-detail">
-    <a href={`/${lang}/`} class="back-link">{t.backToList}</a>
+    <nav class="dish-breadcrumb" aria-label="Breadcrumb">
+      <a href={`/${lang}/`} class="back-link">
+        <span aria-hidden="true">←</span>
+        <span>{t.backToList}</span>
+      </a>
+    </nav>
 
     <header class="dish-header">
+      <div class="dish-header-top">
+        {categoryLabel && <span class="dish-eyebrow-cat">{categoryLabel}</span>}
+        <span class="dish-eyebrow-date">{dish.recipe.date}</span>
+      </div>
       <h1>{dishName}</h1>
-      <div class="dish-meta-row">
-        <span class="dish-meta-pill">📅 {dish.recipe.date}</span>
-        <span class="dish-meta-pill">🍽 {baseServings} {t.servingsUnit}</span>
-        <span class="dish-meta-pill">🥕 {ingredientData.length} {t.ingredientCountUnit}</span>
-        {categoryLabel && <span class="dish-meta-pill dish-meta-cat">{categoryLabel}</span>}
-        {tagLabels.map(tag => (
-          <span class="dish-meta-pill dish-meta-tag">#{tag}</span>
-        ))}
+      {altNames.length > 0 && (
+        <p class="dish-alt-names">{altNames.join(' · ')}</p>
+      )}
+      <div class="dish-meta-strip">
+        <div class="dish-meta-facts">
+          <span class="dish-fact">
+            <span class="dish-fact-label">{t.servings}</span>
+            <strong class="dish-fact-val">{baseServings} {t.servingsUnit}</strong>
+          </span>
+          <span class="dish-fact-sep" aria-hidden="true">/</span>
+          <span class="dish-fact">
+            <span class="dish-fact-label">{t.ingredients}</span>
+            <strong class="dish-fact-val">{ingredientData.length} {t.ingredientCountUnit}</strong>
+          </span>
+          {cookingSteps.length > 0 && (
+            <>
+              <span class="dish-fact-sep" aria-hidden="true">/</span>
+              <span class="dish-fact">
+                <span class="dish-fact-label">{t.jumpMethod}</span>
+                <strong class="dish-fact-val">{cookingSteps.length} {t.stepsUnit}</strong>
+              </span>
+            </>
+          )}
+        </div>
+        {tagLabels.length > 0 && (
+          <div class="dish-meta-tags">
+            {tagLabels.map(tag => (
+              <span class="dish-meta-tag">#{tag}</span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div class="dish-action-bar">
+        {sectionAnchors.length > 1 && (
+          <nav class="section-jump-nav" aria-label="Sections">
+            {sectionAnchors.map(sec => (
+              <a href={`#${sec.id}`}>{sec.label}</a>
+            ))}
+          </nav>
+        )}
+        {cookingSteps.length > 0 && (
+          <CookingMode
+            client:load
+            ingredients={ingredientData}
+            steps={cookingSteps}
+            dishName={dishName}
+            baseServings={baseServings}
+            t={cookingI18n}
+          />
+        )}
       </div>
     </header>
 
-    {sectionAnchors.length > 1 && (
-      <nav class="section-jump-nav" aria-label="Sections">
-        {sectionAnchors.map(sec => (
-          <a href={`#${sec.id}`}>{sec.label}</a>
-        ))}
-      </nav>
-    )}
+    <div class="recipe-layout">
+      <aside class="recipe-sidebar">
+        <Scaler
+          client:load
+          ingredients={ingredientData}
+          baseServings={baseServings}
+          i18n={scalerI18n}
+        />
+      </aside>
 
-    <Scaler
-      client:load
-      ingredients={ingredientData}
-      baseServings={baseServings}
-      i18n={scalerI18n}
-    />
-
-    {cookingSteps.length > 0 && (
-      <CookingMode
-        client:load
-        ingredients={ingredientData}
-        steps={cookingSteps}
-        dishName={dishName}
-        baseServings={baseServings}
-        t={cookingI18n}
-      />
-    )}
-
-    <article class="prose" set:html={htmlContent} />
+      <article class="prose recipe-main" set:html={htmlContent} />
+    </div>
   </div>
 </Layout>

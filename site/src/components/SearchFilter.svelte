@@ -2,13 +2,17 @@
   // Dish metadata passed from Astro at build time
   export let dishes: {
     name: string;
+    secondaryName?: string;
     slug: string;
     urlSlug: string;
     date: string;
+    baseServings?: number;
     category?: string;
     categoryLabel?: string;
     tags?: string[];
     ingredientCount?: number;
+    keyIngredients?: string[];
+    stepCount?: number;
     searchText?: string;
   }[] = [];
 
@@ -18,6 +22,8 @@
     allDishes: string;
     dishCountUnit: string;
     ingredientCountUnit: string;
+    servingsUnit?: string;
+    stepsUnit?: string;
     searchPlaceholder: string;
     allCategories: string;
     noResults: string;
@@ -97,63 +103,73 @@
 
 <svelte:window on:keydown={onGlobalKeydown} />
 
-<!-- Search bar -->
-<div class="sf-search-wrap">
-  <div class="sf-input-box">
-    <span class="sf-search-icon" aria-hidden="true">⌕</span>
-    <input
-      bind:this={searchInput}
-      class="sf-search"
-      type="search"
-      placeholder={t.searchPlaceholder}
-      bind:value={query}
-      aria-label={t.searchPlaceholder}
-    />
+<div class="sf-controls">
+  <!-- Search bar -->
+  <div class="sf-search-wrap">
+    <div class="sf-input-box">
+      <span class="sf-search-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" />
+        </svg>
+      </span>
+      <input
+        bind:this={searchInput}
+        class="sf-search"
+        type="search"
+        placeholder={t.searchPlaceholder}
+        bind:value={query}
+        aria-label={t.searchPlaceholder}
+      />
+      {#if !query}
+        <kbd class="sf-kbd" aria-hidden="true">/</kbd>
+      {/if}
+    </div>
+    {#if hasFilters}
+      <button class="sf-clear" type="button" on:click={clearAll}>{t.clearFilters}</button>
+    {/if}
   </div>
-  {#if hasFilters}
-    <button class="sf-clear" type="button" on:click={clearAll}>{t.clearFilters} ✕</button>
-  {/if}
-</div>
 
-<!-- Category pills -->
-{#if availableCats.length > 0}
-  <div class="sf-pills" role="group" aria-label="Categories">
-    <button
-      type="button"
-      class="sf-pill"
-      class:sf-pill-active={activeCategory === ''}
-      on:click={() => activeCategory = ''}
-    >
-      <span>{t.allCategories}</span>
-      <span class="sf-pill-count">{dishes.length}</span>
-    </button>
-    {#each availableCats as cat}
+  <!-- Category pills -->
+  {#if availableCats.length > 0}
+    <div class="sf-pills" role="group" aria-label="Categories">
       <button
         type="button"
         class="sf-pill"
-        class:sf-pill-active={activeCategory === cat.key}
-        on:click={() => activeCategory = activeCategory === cat.key ? '' : cat.key}
+        class:sf-pill-active={activeCategory === ''}
+        on:click={() => activeCategory = ''}
       >
-        <span>{cat.label}</span>
-        <span class="sf-pill-count">{cat.count}</span>
+        <span>{t.allCategories}</span>
+        <span class="sf-pill-count">{dishes.length}</span>
       </button>
-    {/each}
-  </div>
-{/if}
+      {#each availableCats as cat}
+        <button
+          type="button"
+          class="sf-pill"
+          class:sf-pill-active={activeCategory === cat.key}
+          on:click={() => activeCategory = activeCategory === cat.key ? '' : cat.key}
+        >
+          <span>{cat.label}</span>
+          <span class="sf-pill-count">{cat.count}</span>
+        </button>
+      {/each}
+    </div>
+  {/if}
 
-<!-- Tag chips -->
-{#if availableTags.length > 0}
-  <div class="sf-tags" role="group" aria-label="Tags">
-    {#each availableTags as tag}
-      <button
-        type="button"
-        class="sf-tag"
-        class:sf-tag-active={activeTags.has(tag.key)}
-        on:click={() => toggleTag(tag.key)}
-      >#{tag.label}</button>
-    {/each}
-  </div>
-{/if}
+  <!-- Tag chips -->
+  {#if availableTags.length > 0}
+    <div class="sf-tags" role="group" aria-label="Tags">
+      {#each availableTags as tag}
+        <button
+          type="button"
+          class="sf-tag"
+          class:sf-tag-active={activeTags.has(tag.key)}
+          on:click={() => toggleTag(tag.key)}
+        >#{tag.label}</button>
+      {/each}
+    </div>
+  {/if}
+</div>
 
 <!-- Section header with live count -->
 <div class="sf-list-header">
@@ -167,7 +183,7 @@
   </span>
 </div>
 
-<!-- Results -->
+<!-- Results Grid -->
 {#if filtered.length === 0}
   <div class="sf-empty">
     <p>{t.noResults}</p>
@@ -176,37 +192,65 @@
     {/if}
   </div>
 {:else}
-  <div class="dish-list">
+  <div class="dish-grid">
     {#each filtered as dish (dish.slug)}
-      <div class="dish-entry">
-        <div class="dish-entry-main">
-          <span class="dish-name">
-            <a href={`/${lang}/${dish.urlSlug}/`}>{dish.name}</a>
-          </span>
+      <article class="dish-card">
+        <div class="dish-card-top">
           {#if dish.categoryLabel}
-            <span class="dish-cat-badge">{dish.categoryLabel}</span>
+            <button
+              type="button"
+              class="dish-card-cat"
+              on:click={() => activeCategory = activeCategory === dish.category ? '' : (dish.category ?? '')}
+            >{dish.categoryLabel}</button>
+          {:else}
+            <span></span>
           {/if}
-          {#if dish.ingredientCount}
-            <span class="dish-ing-count">{dish.ingredientCount} {t.ingredientCountUnit}</span>
+          <time class="dish-card-date" datetime={dish.date}>{dish.date}</time>
+        </div>
+
+        <div class="dish-card-body">
+          <h2 class="dish-card-title">
+            <a href={`/${lang}/${dish.urlSlug}/`}>{dish.name}</a>
+          </h2>
+          {#if dish.secondaryName}
+            <p class="dish-card-sub">{dish.secondaryName}</p>
+          {/if}
+          {#if dish.keyIngredients && dish.keyIngredients.length > 0}
+            <p class="dish-card-ings">
+              {dish.keyIngredients.join(' · ')}{dish.ingredientCount && dish.ingredientCount > dish.keyIngredients.length ? ' …' : ''}
+            </p>
+          {/if}
+          {#if dish.tags && dish.tags.length > 0}
+            {@const visibleTags = dish.tags.map(k => tags.find(tg => tg.key === k)).filter(Boolean).slice(0, 3)}
+            {#if visibleTags.length > 0}
+              <div class="dish-tag-chips">
+                {#each visibleTags as tagObj}
+                  {#if tagObj}
+                    <button
+                      type="button"
+                      class="dish-tag-chip"
+                      class:dish-tag-chip-active={activeTags.has(tagObj.key)}
+                      on:click={() => toggleTag(tagObj.key)}
+                    >#{tagObj.label}</button>
+                  {/if}
+                {/each}
+              </div>
+            {/if}
           {/if}
         </div>
-        <div class="dish-entry-right">
-          {#if dish.tags && dish.tags.length > 0}
-            <div class="dish-tag-chips">
-              {#each dish.tags.slice(0, 3) as tagKey}
-                {@const tagObj = tags.find(tg => tg.key === tagKey)}
-                {#if tagObj}
-                  <button
-                    type="button"
-                    class="dish-tag-chip"
-                    class:dish-tag-chip-active={activeTags.has(tagKey)}
-                    on:click={() => toggleTag(tagKey)}
-                  >{tagObj.label}</button>
-                {/if}
-              {/each}
-            </div>
-          {/if}
-          <div class="dish-lang-links">
+
+        <div class="dish-card-footer">
+          <div class="dish-card-meta">
+            {#if dish.baseServings && t.servingsUnit}
+              <span>{dish.baseServings} {t.servingsUnit}</span>
+              <span class="meta-dot" aria-hidden="true">·</span>
+            {/if}
+            {#if dish.ingredientCount}
+              <span>{dish.ingredientCount} {t.ingredientCountUnit}</span>
+            {/if}
+          </div>
+
+          <div class="dish-lang-links" aria-label="Languages">
             {#each langLinks as { l, label }}
               <a
                 href={`/${l}/${dish.urlSlug}/`}
@@ -215,14 +259,17 @@
               >{l}</a>
             {/each}
           </div>
-          <span class="dish-date">{dish.date}</span>
         </div>
-      </div>
+      </article>
     {/each}
   </div>
 {/if}
 
 <style>
+.sf-controls {
+  margin-bottom: 28px;
+}
+
 .sf-search-wrap {
   display: flex;
   align-items: center;
@@ -239,59 +286,74 @@
 
 .sf-search-icon {
   position: absolute;
-  left: 12px;
-  color: var(--text-muted);
-  font-size: 1.05rem;
+  left: 14px;
+  color: var(--text-faint);
+  display: inline-flex;
+  align-items: center;
   pointer-events: none;
-  line-height: 1;
 }
 
 .sf-search {
   width: 100%;
-  padding: 10px 14px 10px 36px;
+  padding: 12px 42px 12px 42px;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  background: var(--bg-paper);
   color: var(--text-strong);
   font-family: inherit;
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .sf-search::placeholder {
-  color: var(--text-muted);
-  opacity: 0.78;
+  color: var(--text-faint);
 }
 
 .sf-search:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-sm);
+}
+
+.sf-kbd {
+  position: absolute;
+  right: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-faint);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 1px 6px;
+  line-height: 1.5;
+  pointer-events: none;
 }
 
 .sf-clear {
   flex-shrink: 0;
   font-family: inherit;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 9px 12px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-lg);
+  padding: 11px 16px;
   cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
+  transition: background 0.15s, color 0.15s;
 }
 
 .sf-clear:hover {
-  color: var(--red);
-  border-color: var(--red);
+  background: var(--accent);
+  color: #FBF9F4;
 }
 
 /* Category pills */
 .sf-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   margin-bottom: 10px;
 }
 
@@ -299,37 +361,45 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 12px;
+  padding: 6px 14px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: var(--bg-surface);
+  background: var(--bg-paper);
   color: var(--text-muted);
   font-family: inherit;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: all 0.16s ease;
 }
 
 .sf-pill:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-border);
   color: var(--text-strong);
+  background: var(--bg-subtle);
 }
 
 .sf-pill-count {
-  font-size: 0.7rem;
-  opacity: 0.65;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  opacity: 0.7;
   font-variant-numeric: tabular-nums;
 }
 
 .sf-pill-active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #0d1117;
-  font-weight: 700;
+  background: var(--text-strong);
+  border-color: var(--text-strong);
+  color: var(--bg-paper);
+  font-weight: 600;
+}
+
+.sf-pill-active:hover {
+  background: var(--text-strong);
+  color: var(--bg-paper);
 }
 
 .sf-pill-active .sf-pill-count {
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
 /* Tag chips */
@@ -337,24 +407,24 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 20px;
 }
 
 .sf-tag {
-  padding: 3px 10px;
-  border-radius: 5px;
-  border: 1px solid var(--border-subtle);
-  background: transparent;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: var(--bg-subtle);
   color: var(--text-muted);
   font-family: inherit;
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: all 0.15s ease;
 }
 
 .sf-tag:hover {
+  color: var(--accent);
   border-color: var(--accent-border);
-  color: var(--text);
+  background: var(--accent-soft);
 }
 
 .sf-tag-active {
@@ -369,7 +439,9 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border);
 }
 
 .sf-list-header .section-label {
@@ -377,7 +449,8 @@
 }
 
 .sf-count {
-  font-size: 0.76rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -386,55 +459,270 @@
   color: var(--accent);
 }
 
-/* Per-dish tag chips in list */
+/* Dish Grid */
+.dish-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.dish-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-paper);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px 16px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.2s ease,
+              border-color 0.2s ease;
+}
+
+.dish-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 20px;
+  right: 20px;
+  height: 2px;
+  background: var(--accent);
+  opacity: 0;
+  border-radius: 0 0 2px 2px;
+  transition: opacity 0.2s ease;
+}
+
+.dish-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+  border-color: var(--accent-border);
+}
+
+.dish-card:hover::before {
+  opacity: 1;
+}
+
+.dish-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.dish-card-cat {
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.dish-card-cat:hover {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.dish-card-date {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dish-card-body {
+  flex: 1;
+  margin-bottom: 16px;
+}
+
+.dish-card-title {
+  font-family: var(--font-serif);
+  font-size: 1.28rem;
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.005em;
+  color: var(--text-strong);
+  margin-bottom: 4px;
+}
+
+.dish-card-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.dish-card-title a:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.dish-card-sub {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+
+.dish-card-ings {
+  font-size: 0.81rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.dish-card-footer {
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dish-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.meta-dot {
+  opacity: 0.45;
+}
+
 .dish-tag-chips {
   display: flex;
-  gap: 4px;
+  gap: 5px;
   flex-wrap: wrap;
+  margin-top: 10px;
 }
 
 .dish-tag-chip {
   font-family: inherit;
-  font-size: 0.68rem;
-  padding: 1px 7px;
-  border-radius: 4px;
+  font-size: 0.7rem;
+  padding: 2px 7px;
+  border-radius: 5px;
   background: var(--accent-soft);
   color: var(--accent);
-  border: 1px solid var(--accent-border);
+  border: 1px solid transparent;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 
 .dish-tag-chip:hover,
 .dish-tag-chip-active {
   background: var(--accent);
-  color: #0d1117;
+  color: #FBF9F4;
+}
+
+.dish-lang-links {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.dish-lang-links a {
+  color: var(--text-faint);
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.dish-lang-links a:hover,
+.dish-lang-links a.active {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  text-decoration: none;
 }
 
 .sf-empty {
-  padding: 48px 16px;
+  padding: 56px 20px;
   text-align: center;
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: 0.94rem;
   border: 1px dashed var(--border);
   border-radius: var(--radius-lg);
-  background: var(--bg-surface);
+  background: var(--bg-paper);
 }
 
 .sf-empty-reset {
-  margin-top: 12px;
-  padding: 6px 14px;
+  margin-top: 14px;
+  padding: 8px 18px;
   font-family: inherit;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 500;
   color: var(--accent);
   background: var(--accent-soft);
   border: 1px solid var(--accent-border);
   border-radius: var(--radius);
   cursor: pointer;
+  transition: background 0.15s, color 0.15s;
 }
 
 .sf-empty-reset:hover {
   background: var(--accent);
-  color: #0d1117;
+  color: #FBF9F4;
+}
+
+@media (max-width: 640px) {
+  .sf-pills,
+  .sf-tags {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-left: -16px;
+    margin-right: -16px;
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-bottom: 2px;
+  }
+
+  .sf-pills::-webkit-scrollbar,
+  .sf-tags::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sf-pill,
+  .sf-tag {
+    flex-shrink: 0;
+  }
+
+  .dish-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .dish-card {
+    padding: 18px 18px 14px;
+  }
+
+  .sf-kbd {
+    display: none;
+  }
+
+  .sf-search {
+    padding-right: 14px;
+  }
 }
 </style>
