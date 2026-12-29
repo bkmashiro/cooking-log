@@ -1,21 +1,34 @@
 /* ── CSS Custom Properties ─────────────────────────────────────── */
 :root {
-  --bg:          #0d1117;
-  --bg-surface:  #161b22;
-  --bg-elevated: #1c2128;
-  --border:      #30363d;
-  --text:        #c9d1d9;
-  --text-muted:  #8b949e;
-  --accent:      #e6a817;
-  --accent-dim:  #b8841a;
-  --green:       #3fb950;
-  --red:         #f85149;
-  /* IBM Plex Mono (Google Fonts) → SF Mono → system mono fallback */
-  --font-mono:   'IBM Plex Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace;
-  /* CJK system font fallback chain */
-  --font-cjk:    'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC',
-                 'Microsoft YaHei', 'Source Han Sans SC', sans-serif;
-  --radius:      4px;
+  --bg:           #0d1117;
+  --bg-surface:   #141921;
+  --bg-elevated:  #1c222b;
+  --bg-hover:     #212834;
+  --border:       #2b323d;
+  --border-subtle:#212730;
+  --text:         #d5dce4;
+  --text-strong:  #f0f4f8;
+  --text-muted:   #8b949e;
+  --accent:       #e6a817;
+  --accent-dim:   #c48d12;
+  --accent-soft:  rgba(230, 168, 23, 0.12);
+  --accent-border:rgba(230, 168, 23, 0.32);
+  --green:        #3fb950;
+  --green-soft:   rgba(63, 185, 80, 0.12);
+  --red:          #f85149;
+
+  /* Safe aliases for component compatibility */
+  --fg:           var(--text);
+  --fg-muted:     var(--text-muted);
+  --surface:      var(--bg-surface);
+
+  /* Typography */
+  --font-mono:    'IBM Plex Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace;
+  --font-cjk:     'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC',
+                  'Microsoft YaHei', 'Source Han Sans SC', -apple-system, sans-serif;
+  --radius:       6px;
+  --radius-lg:    10px;
+  --header-h:     58px;
 }
 
 /* ── Reset ──────────────────────────────────────────────────────── */
@@ -27,26 +40,29 @@
 
 html {
   font-family: var(--font-mono);
-  font-size: 17px;
+  font-size: 16.5px;
   background: var(--bg);
   color: var(--text);
   line-height: 1.75;
   -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
 }
 
-/* CJK characters fall back to system sans-serif — much more readable */
 :lang(zh), :lang(ja) {
   font-family: var(--font-mono), var(--font-cjk);
 }
 
 body {
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   padding: 0;
 }
 
 a {
   color: var(--accent);
   text-decoration: none;
+  transition: color 0.15s ease;
 }
 
 a:hover {
@@ -54,10 +70,25 @@ a:hover {
   text-decoration: underline;
 }
 
-/* ── Layout ─────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── Sticky Header ──────────────────────────────────────────────── */
 .site-header {
-  background: var(--bg-surface);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(20, 25, 33, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
+}
+
+.site-header-inner {
+  max-width: 960px;
+  margin: 0 auto;
   padding: 12px 24px;
   display: flex;
   align-items: center;
@@ -68,70 +99,121 @@ a:hover {
 
 .site-header .brand {
   color: var(--accent);
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: 700;
   letter-spacing: 0.02em;
 }
 
 .site-header .brand a {
   color: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.site-header .brand a:hover {
+  text-decoration: none;
+  color: var(--text-strong);
+}
+
+.brand-mark {
+  font-size: 1.05em;
+  line-height: 1;
 }
 
 .lang-switcher {
-  display: flex;
-  gap: 8px;
+  display: inline-flex;
+  gap: 4px;
   align-items: center;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
-.lang-switcher span {
-  opacity: 0.4;
+  font-size: 0.8rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px;
 }
 
 .lang-switcher a {
-  padding: 2px 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  padding: 3px 10px;
+  border-radius: 5px;
   color: var(--text-muted);
-  transition: border-color 0.15s, color 0.15s;
+  transition: background 0.15s, color 0.15s;
 }
 
-.lang-switcher a:hover,
+.lang-switcher a:hover {
+  color: var(--text-strong);
+  text-decoration: none;
+}
+
 .lang-switcher a.active {
-  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ── Main & Footer ──────────────────────────────────────────────── */
+.main-content {
+  flex: 1;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 24px 56px;
+}
+
+.site-footer {
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  margin-top: auto;
+}
+
+.site-footer-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.site-footer-inner a {
+  color: var(--text-muted);
+}
+
+.site-footer-inner a:hover {
   color: var(--accent);
   text-decoration: none;
 }
 
-.main-content {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 32px 24px;
+/* ── Page Heading (Home) ────────────────────────────────────────── */
+.page-hero {
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-/* ── Page heading ────────────────────────────────────────────────── */
 .page-title {
-  font-size: 1.5rem;
+  font-size: 1.65rem;
   font-weight: 700;
-  color: var(--accent);
-  margin-bottom: 4px;
+  color: var(--text-strong);
+  letter-spacing: -0.01em;
+  margin-bottom: 6px;
 }
 
 .page-tagline {
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   color: var(--text-muted);
-  margin-bottom: 32px;
   font-style: italic;
 }
 
-/* ── Dish list (git log style) ───────────────────────────────────── */
+/* ── Dish List (git log / codex ledger style) ───────────────────── */
 .dish-list {
   display: flex;
   flex-direction: column;
-  gap: 0;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
   overflow: hidden;
 }
 
@@ -140,9 +222,9 @@ a:hover {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--border);
-  transition: background 0.1s;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background 0.14s ease;
 }
 
 .dish-entry:last-child {
@@ -153,10 +235,19 @@ a:hover {
   background: var(--bg-elevated);
 }
 
-.dish-name {
+.dish-entry-main {
   flex: 1;
-  color: var(--text);
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dish-name {
+  color: var(--text-strong);
   font-weight: 700;
+  font-size: 0.98rem;
   min-width: 0;
 }
 
@@ -167,6 +258,23 @@ a:hover {
 .dish-name a:hover {
   color: var(--accent);
   text-decoration: none;
+}
+
+.dish-cat-badge {
+  font-size: 0.7rem;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.dish-ing-count {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  opacity: 0.75;
+  white-space: nowrap;
 }
 
 .dish-entry-right {
@@ -180,44 +288,148 @@ a:hover {
   color: var(--text-muted);
   font-size: 0.78rem;
   white-space: nowrap;
-  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
 }
 
 .dish-lang-links {
   display: flex;
-  gap: 6px;
-  font-size: 0.78rem;
+  gap: 4px;
+  font-size: 0.74rem;
 }
 
 .dish-lang-links a {
   color: var(--text-muted);
   padding: 1px 6px;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 4px;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
 
 .dish-lang-links a:hover,
 .dish-lang-links a.active {
   color: var(--accent);
-  border-color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
   text-decoration: none;
 }
 
-/* ── Serving scaler ─────────────────────────────────────────────── */
+/* ── Dish Detail Header & Metadata ──────────────────────────────── */
+.dish-detail .back-link {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dish-detail .back-link:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.dish-header {
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.dish-detail h1 {
+  font-size: 1.75rem;
+  color: var(--text-strong);
+  margin-bottom: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.dish-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.dish-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dish-meta-cat {
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.dish-meta-tag {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+/* ── Quick Section Jump Nav ─────────────────────────────────────── */
+.section-jump-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 22px;
+}
+
+.section-jump-nav a {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  padding: 4px 12px;
+  border-radius: 999px;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.section-jump-nav a:hover {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  text-decoration: none;
+}
+
+/* ── Serving Scaler ─────────────────────────────────────────────── */
 .scaler-section {
-  margin-bottom: 32px;
+  margin-bottom: 20px;
+  scroll-margin-top: calc(var(--header-h) + 16px);
+}
+
+.scaler-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
 }
 
 .scaler-control {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 16px;
+  flex-wrap: wrap;
 }
 
 .scaler-label {
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   margin-right: 4px;
@@ -225,15 +437,15 @@ a:hover {
 
 .scaler-unit {
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 
 .scaler-btn {
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   color: var(--accent);
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: var(--radius);
   cursor: pointer;
   font-size: 1.1rem;
@@ -246,17 +458,18 @@ a:hover {
 
 .scaler-btn:hover {
   border-color: var(--accent);
-  background: var(--bg-surface);
+  background: var(--bg-hover);
 }
 
 .scaler-input {
-  background: var(--bg-elevated);
+  background: var(--bg);
   border: 1px solid var(--border);
-  color: var(--text);
+  color: var(--text-strong);
   font-family: var(--font-mono);
-  font-size: 1rem;
-  width: 64px;
-  height: 32px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  width: 60px;
+  height: 34px;
   text-align: center;
   border-radius: var(--radius);
   -moz-appearance: textfield;
@@ -270,35 +483,98 @@ a:hover {
   border-color: var(--accent);
 }
 
+.scaler-presets {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.scaler-preset-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.scaler-preset-btn:hover {
+  border-color: var(--accent);
+  color: var(--text-strong);
+}
+
+.scaler-preset-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0d1117;
+  font-weight: 700;
+}
+
+.scaler-reset-btn {
+  background: transparent;
+  border: 1px dashed var(--border);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 4px 9px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.scaler-reset-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
 .scaler-easter {
   padding: 12px 16px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
   border-radius: var(--radius);
   color: var(--accent);
   font-size: 0.9rem;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
+}
+
+.ingredient-table-wrap {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.ingredient-table-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.75rem;
+  color: var(--text-muted);
 }
 
 .ingredient-table {
   width: 100%;
   border-collapse: collapse;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
 }
 
 .ingredient-table thead {
-  background: var(--bg-elevated);
+  background: rgba(255, 255, 255, 0.02);
 }
 
 .ingredient-table th {
-  padding: 8px 14px;
+  padding: 9px 16px;
   text-align: left;
-  color: var(--accent);
-  font-size: 0.8rem;
-  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   border-bottom: 1px solid var(--border);
 }
@@ -306,12 +582,26 @@ a:hover {
 .ingredient-table th:last-child { text-align: right; }
 
 .ingredient-table td {
-  padding: 8px 14px;
-  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ingredient-table tbody tr {
+  cursor: pointer;
+  transition: background 0.12s, opacity 0.18s;
 }
 
 .ingredient-table tr:last-child td { border-bottom: none; }
-.ingredient-table tr:hover td { background: var(--bg-elevated); }
+.ingredient-table tbody tr:hover td { background: var(--bg-elevated); }
+
+.ingredient-table tbody tr.ing-row-checked {
+  opacity: 0.48;
+}
+
+.ingredient-table tbody tr.ing-row-checked .ing-name-text {
+  text-decoration: line-through;
+  text-decoration-color: var(--green);
+}
 
 .ingredient-table td:last-child {
   text-align: right;
@@ -322,51 +612,54 @@ a:hover {
 
 .ing-note {
   color: var(--text-muted);
-  font-size: 0.85em;
+  font-size: 0.84em;
+  margin-left: 4px;
 }
 
-/* ── Dish detail prose ───────────────────────────────────────────── */
-.dish-detail .back-link {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  margin-bottom: 24px;
+/* ── Inline Dynamic Amount Highlight in Prose ───────────────────── */
+.prose .dyn-amt {
   display: inline-block;
-}
-
-.dish-detail h1 {
-  font-size: 1.6rem;
+  padding: 0 6px;
+  margin: 0 1px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
   color: var(--accent);
-  margin-bottom: 24px;
+  font-family: var(--font-mono);
+  font-size: 0.9em;
   font-weight: 700;
+  line-height: 1.45;
+  vertical-align: baseline;
 }
 
+/* ── Dish Detail Prose ──────────────────────────────────────────── */
 .prose {
-  line-height: 1.8;
+  line-height: 1.82;
 }
 
 .prose h1 {
   font-size: 1.4rem;
   color: var(--accent);
-  margin: 24px 0 12px;
+  margin: 28px 0 14px;
   border-bottom: 1px solid var(--border);
   padding-bottom: 6px;
 }
 
 .prose h2 {
-  font-size: 1.15rem;
+  font-size: 1.18rem;
   color: var(--accent);
-  margin: 28px 0 10px;
-  padding-bottom: 4px;
+  margin: 34px 0 14px;
+  padding-bottom: 6px;
   border-bottom: 1px solid var(--border);
+  scroll-margin-top: calc(var(--header-h) + 16px);
 }
 
 .prose h3 {
-  font-size: 1rem;
+  font-size: 0.84rem;
   color: var(--text-muted);
-  margin: 20px 0 8px;
+  margin: 20px 0 10px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  font-size: 0.85rem;
 }
 
 .prose p {
@@ -374,7 +667,7 @@ a:hover {
 }
 
 .prose strong {
-  color: var(--text);
+  color: var(--text-strong);
 }
 
 .prose em {
@@ -384,17 +677,17 @@ a:hover {
 .prose code {
   background: var(--bg-elevated);
   border: 1px solid var(--border);
-  padding: 1px 5px;
+  padding: 1px 6px;
   border-radius: var(--radius);
-  font-size: 0.9em;
+  font-size: 0.88em;
   color: var(--accent);
 }
 
 .prose pre {
-  background: var(--bg-elevated);
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   padding: 16px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   overflow-x: auto;
   margin: 16px 0;
 }
@@ -408,37 +701,95 @@ a:hover {
 
 .prose hr {
   border: none;
-  border-top: 1px solid var(--border);
-  margin: 24px 0;
+  border-top: 1px solid var(--border-subtle);
+  margin: 28px 0;
 }
 
-.prose ol, .prose ul {
-  padding-left: 24px;
-  margin-bottom: 12px;
+/* Numbered recipe steps: clear scannable cards */
+.prose ol {
+  list-style: none;
+  counter-reset: recipe-step;
+  padding-left: 0;
+  margin: 14px 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.prose li {
-  margin-bottom: 4px;
+.prose ol > li {
+  counter-increment: recipe-step;
+  position: relative;
+  padding: 12px 16px 12px 48px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent-border);
+  border-radius: var(--radius);
+  margin-bottom: 0;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.prose ol > li:hover {
+  border-left-color: var(--accent);
+  background: var(--bg-elevated);
+}
+
+.prose ol > li::before {
+  content: counter(recipe-step);
+  position: absolute;
+  left: 14px;
+  top: 13px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.prose ul {
+  padding-left: 22px;
+  margin-bottom: 14px;
+}
+
+.prose ul li {
+  margin-bottom: 6px;
 }
 
 .prose blockquote {
   border-left: 3px solid var(--accent);
   margin: 16px 0;
-  padding: 8px 16px;
-  background: var(--bg-elevated);
+  padding: 10px 16px;
+  background: var(--bg-surface);
   color: var(--text-muted);
   border-radius: 0 var(--radius) var(--radius) 0;
 }
 
-/* ── Ingredient / scale tables ───────────────────────────────────── */
+.prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* ── Prose Tables (scrollable on mobile) ────────────────────────── */
+.prose .table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 16px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
 .prose table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.85rem;
-  margin: 16px 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
+  background: var(--bg-surface);
 }
 
 .prose thead {
@@ -446,13 +797,13 @@ a:hover {
 }
 
 .prose th {
-  padding: 8px 12px;
+  padding: 9px 12px;
   text-align: left;
   color: var(--accent);
   border-bottom: 1px solid var(--border);
   font-weight: 700;
   white-space: nowrap;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   letter-spacing: 0.04em;
 }
 
@@ -461,8 +812,8 @@ a:hover {
 }
 
 .prose td {
-  padding: 7px 12px;
-  border-bottom: 1px solid var(--border);
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-subtle);
   color: var(--text);
 }
 
@@ -480,7 +831,6 @@ a:hover {
   background: var(--bg-elevated);
 }
 
-/* highlight the base/original column (1x) */
 .prose td strong,
 .prose th strong {
   color: var(--accent);
@@ -500,4 +850,78 @@ a:hover {
   color: var(--text-muted);
   padding: 48px;
   font-size: 0.9rem;
+}
+
+/* ── Responsive (Mobile <= 640px) ───────────────────────────────── */
+@media (max-width: 640px) {
+  html {
+    font-size: 15.5px;
+  }
+
+  .site-header-inner {
+    padding: 10px 16px;
+    gap: 10px;
+  }
+
+  .site-header .brand {
+    font-size: 0.96rem;
+  }
+
+  .lang-switcher a {
+    padding: 3px 8px;
+    font-size: 0.76rem;
+  }
+
+  .main-content {
+    padding: 20px 16px 40px;
+  }
+
+  .page-title {
+    font-size: 1.4rem;
+  }
+
+  .dish-entry {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 13px 14px;
+  }
+
+  .dish-entry-right {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .dish-detail h1 {
+    font-size: 1.45rem;
+  }
+
+  .scaler-toolbar {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .ingredient-table th,
+  .ingredient-table td {
+    padding: 9px 12px;
+  }
+
+  .prose ol > li {
+    padding: 11px 12px 11px 42px;
+  }
+
+  .prose ol > li::before {
+    left: 10px;
+    top: 12px;
+    width: 22px;
+    height: 22px;
+    font-size: 0.72rem;
+  }
+
+  .site-footer-inner {
+    padding: 14px 16px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { servingsStore } from '../stores/scaler';
 
   // ── Props ────────────────────────────────────────────────────────
@@ -9,13 +10,25 @@
   export let baseServings: number = 2;
   export let i18n: {
     label: string; unit: string; ingredient: string; amount: string;
-    toTaste: string;
+    toTaste: string; reset: string; checkedHint: string; clearChecked: string;
     easter: [number | 'nan' | 'inf', string][];
   };
 
   // ── State ────────────────────────────────────────────────────────
   let servings = baseServings;
+  let checked: boolean[] = ingredients.map(() => false);
+
+  onMount(() => {
+    servingsStore.set(baseServings);
+  });
+
   $: servingsStore.set(servings);  // keep store in sync
+  $: checkedCount = checked.filter(Boolean).length;
+
+  // Quick serving presets (always include baseServings)
+  $: presets = Array.from(new Set([1, 2, 3, 4, 6, baseServings]))
+    .filter(n => n > 0)
+    .sort((a, b) => a - b);
 
   // ── Fraction display ─────────────────────────────────────────────
   const FRACTIONS: Record<number, string> = {
@@ -93,6 +106,7 @@
   $: invalid = isNaN_ || isInf;
   $: easter  = getEaster(servings, isNaN_, isInf);
   $: mult    = baseServings > 0 ? servings / baseServings : 0;
+  $: isModified = !invalid && Math.abs(servings - baseServings) > 0.001;
 
   // ── Controls ─────────────────────────────────────────────────────
   function dec() {
@@ -104,22 +118,51 @@
   function onInput(e: Event) {
     servings = parseFloat((e.target as HTMLInputElement).value);
   }
+  function toggleRow(idx: number) {
+    const next = [...checked];
+    next[idx] = !next[idx];
+    checked = next;
+  }
+  function clearChecked() {
+    checked = ingredients.map(() => false);
+  }
 </script>
 
-<div class="scaler-section">
-  <div class="scaler-control">
-    <span class="scaler-label">{i18n.label}</span>
-    <button class="scaler-btn" on:click={dec}>−</button>
-    <input
-      class="scaler-input"
-      type="number"
-      min="0"
-      step="0.5"
-      value={servings}
-      on:input={onInput}
-    />
-    {#if i18n.unit}<span class="scaler-unit">{i18n.unit}</span>{/if}
-    <button class="scaler-btn" on:click={inc}>＋</button>
+<section id="ingredients" class="scaler-section">
+  <div class="scaler-toolbar">
+    <div class="scaler-control">
+      <span class="scaler-label">{i18n.label}</span>
+      <button type="button" class="scaler-btn" aria-label="Decrease servings" on:click={dec}>−</button>
+      <input
+        class="scaler-input"
+        type="number"
+        min="0"
+        step="0.5"
+        value={servings}
+        on:input={onInput}
+        aria-label={i18n.label}
+      />
+      {#if i18n.unit}<span class="scaler-unit">{i18n.unit}</span>{/if}
+      <button type="button" class="scaler-btn" aria-label="Increase servings" on:click={inc}>＋</button>
+    </div>
+
+    <div class="scaler-presets" role="group" aria-label="Serving presets">
+      {#each presets as p}
+        <button
+          type="button"
+          class="scaler-preset-btn"
+          class:active={!invalid && Math.abs(servings - p) < 0.001}
+          on:click={() => servings = p}
+        >
+          {p}{p === baseServings ? '✦' : ''}
+        </button>
+      {/each}
+      {#if isModified}
+        <button type="button" class="scaler-reset-btn" on:click={() => servings = baseServings}>
+          ↺ {i18n.reset}
+        </button>
+      {/if}
+    </div>
   </div>
 
   {#if easter}
@@ -127,41 +170,96 @@
   {/if}
 
   {#if !invalid}
-    <table class="ingredient-table">
-      <thead>
-        <tr>
-          <th>{i18n.ingredient}</th>
-          <th>{i18n.amount}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each ingredients as ing}
-          {@const raw = scaleAmt(ing, mult)}
+    <div class="ingredient-table-wrap">
+      <div class="ingredient-table-meta">
+        <span>
+          {#if checkedCount > 0}
+            ✓ {checkedCount} / {ingredients.length}
+          {:else}
+            {i18n.checkedHint}
+          {/if}
+        </span>
+        {#if checkedCount > 0}
+          <button type="button" class="ing-clear-btn" on:click={clearChecked}>{i18n.clearChecked}</button>
+        {/if}
+      </div>
+      <table class="ingredient-table">
+        <thead>
           <tr>
-            <td>
-              <strong>{ing.name}</strong>
-              {#if ing.note}<em class="ing-note">({ing.note})</em>{/if}
-            </td>
-            <td class="ing-amt-cell">
-              {#if ing.scale === 'to_taste' || ing.amount == null || ing.scale === 'fixed'}
-                <span class="ing-amt-str">{raw}</span>
-              {:else}
-                {@const unitStart = raw.search(/[^\d½¼¾.,\s]/)}
-                {#if unitStart > 0}
-                  <span class="ing-num">{raw.slice(0, unitStart)}</span><span class="ing-unit">{raw.slice(unitStart)}</span>
-                {:else}
-                  <span class="ing-amt-str">{raw}</span>
-                {/if}
-              {/if}
-            </td>
+            <th>{i18n.ingredient}</th>
+            <th>{i18n.amount}</th>
           </tr>
-        {/each}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {#each ingredients as ing, idx}
+            {@const raw = scaleAmt(ing, mult)}
+            <tr
+              class:ing-row-checked={checked[idx]}
+              on:click={() => toggleRow(idx)}
+            >
+              <td>
+                <span class="ing-check-dot" class:checked={checked[idx]} aria-hidden="true">
+                  {checked[idx] ? '✓' : ''}
+                </span>
+                <strong class="ing-name-text">{ing.name}</strong>
+                {#if ing.note}<em class="ing-note">({ing.note})</em>{/if}
+              </td>
+              <td class="ing-amt-cell">
+                {#if ing.scale === 'to_taste' || ing.amount == null || ing.scale === 'fixed'}
+                  <span class="ing-amt-str">{raw}</span>
+                {:else}
+                  {@const unitStart = raw.search(/[^\d½¼¾.,\s]/)}
+                  {#if unitStart > 0}
+                    <span class="ing-num">{raw.slice(0, unitStart)}</span><span class="ing-unit">{raw.slice(unitStart)}</span>
+                  {:else}
+                    <span class="ing-amt-str">{raw}</span>
+                  {/if}
+                {/if}
+              </td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
   {/if}
-</div>
+</section>
 
 <style>
+.ing-check-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  border-radius: 4px;
+  border: 1.5px solid var(--border);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #0d1117;
+  vertical-align: -2px;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.ing-check-dot.checked {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.ing-clear-btn {
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.74rem;
+  cursor: pointer;
+  padding: 0;
+}
+
+.ing-clear-btn:hover {
+  text-decoration: underline;
+}
+
 .ing-amt-cell { white-space: nowrap; }
 .ing-num {
   font-weight: 700;

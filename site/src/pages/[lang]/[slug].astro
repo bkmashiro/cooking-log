@@ -3,7 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import Scaler from '../../components/Scaler.svelte';
 import CookingMode from '../../components/CookingMode.svelte';
 import { getAllDishes, type Dish, type Ingredient } from '../../lib/dishes';
-import { i18n, LANGS, type Lang } from '../../lib/i18n';
+import { i18n, LANGS, getCategoryLabel, getTagLabel, type Lang } from '../../lib/i18n';
 import { marked } from 'marked';
 
 export function getStaticPaths() {
@@ -24,6 +24,8 @@ const t = i18n[lang];
 const dishName = dish.recipe.dish[lang] || dish.recipe.dish.zh;
 const prose = dish.prose[lang] || dish.prose.zh;
 const siteUrl = 'https://wok.yuzhes.com';
+const categoryLabel = dish.recipe.category ? getCategoryLabel(dish.recipe.category, lang) : '';
+const tagLabels = (dish.recipe.tags ?? []).map(key => getTagLabel(key, lang));
 
 // ── Ingredient data ──────────────────────────────────────────────
 const ingredientData = (dish.recipe.ingredients ?? []).map((ing: Ingredient) => ({
@@ -52,7 +54,34 @@ const cleaned = prose
     return `<span class="dyn-amt" data-base="${ing.amount}" data-unit="${unit}" data-scale="${ing.scale}">${ing.amount}${ing.unit}</span>`;
   })
   .trimStart();
-const htmlContent = marked.parse(cleaned) as string;
+
+let rawHtml = marked.parse(cleaned) as string;
+
+// Add semantic anchor IDs to standard H2 sections + wrap tables for horizontal scroll on mobile
+const sectionAnchors: { id: string; label: string }[] = [];
+if (ingredientData.length > 0) {
+  sectionAnchors.push({ id: 'ingredients', label: t.jumpIngredients });
+}
+
+rawHtml = rawHtml
+  .replace(/<h2>([\s\S]*?)<\/h2>/g, (match, headingHtml: string) => {
+    const text = headingHtml.replace(/<[^>]+>/g, '').trim();
+    let id = '';
+    if (/^(做法|Method|作り方)/i.test(text)) {
+      id = 'method';
+      sectionAnchors.push({ id, label: t.jumpMethod });
+    } else if (/^(注意要点|Key Tips|ポイント)/i.test(text)) {
+      id = 'tips';
+      sectionAnchors.push({ id, label: t.jumpTips });
+    } else if (/^(反馈|Feedback|フィードバック)/i.test(text)) {
+      id = 'feedback';
+      sectionAnchors.push({ id, label: t.jumpFeedback });
+    }
+    return id ? `<h2 id="${id}">${headingHtml}</h2>` : match;
+  })
+  .replace(/<table>([\s\S]*?)<\/table>/g, '<div class="table-scroll"><table>$1</table></div>');
+
+const htmlContent = rawHtml;
 
 // ── Extract numbered steps from prose (before {{N}} substitution) ──────────
 const cookingSteps: string[] = [];
@@ -64,33 +93,42 @@ while ((match = stepRegex.exec(prose)) !== null) {
 
 // ── i18n for Svelte components ───────────────────────────────────
 const scalerI18n = {
-  zh: { label: '份量', unit: '人份', ingredient: '食材', amount: '用量', toTaste: '适量',
-        easter: [
-          [0,       '在喂空气？虚空不需要食物。'],
-          [-1,      '负数份量？时光倒流烹饪法，尚未开发。'],
-          [0.09,    '给蚂蚁做的？'],
-          [999,     '你在办婚宴？建议直接联系供应商。'],
-          ['nan',   '这不是一个数字。厨房不接受哲学输入。'],
-          ['inf',   '∞人份。宇宙热寂之前能做完吗？'],
-        ]},
-  en: { label: 'Servings', unit: '', ingredient: 'Ingredient', amount: 'Amount', toTaste: 'to taste',
-        easter: [
-          [0,       'Cooking for no one? Feeding the void?'],
-          [-1,      'Negative servings? Time-travel cooking not yet supported.'],
-          [0.09,    'Cooking for ants?'],
-          [999,     'Opening a restaurant? Call a supplier.'],
-          ['nan',   'Not a number. The kitchen does not accept philosophical input.'],
-          ['inf',   '∞ servings. Will you finish before heat death of the universe?'],
-        ]},
-  ja: { label: '人数', unit: '人前', ingredient: '食材', amount: '分量', toTaste: '適量',
-        easter: [
-          [0,       '0人前？空気に料理を？'],
-          [-1,      'マイナスの人数？タイムトラベル料理法、未実装。'],
-          [0.09,    'アリのために料理してるの？'],
-          [999,     'レストランを開業？業者に電話した方がいい。'],
-          ['nan',   '数字じゃない。キッチンは哲学的入力を受け付けません。'],
-          ['inf',   '∞人前。宇宙の熱的死滅前に完成する？'],
-        ]},
+  zh: {
+    label: '份量', unit: '人份', ingredient: '食材', amount: '用量', toTaste: '适量',
+    reset: t.reset, checkedHint: t.checkedHint, clearChecked: t.clearChecked,
+    easter: [
+      [0,       '在喂空气？虚空不需要食物。'],
+      [-1,      '负数份量？时光倒流烹饪法，尚未开发。'],
+      [0.09,    '给蚂蚁做的？'],
+      [999,     '你在办婚宴？建议直接联系供应商。'],
+      ['nan',   '这不是一个数字。厨房不接受哲学输入。'],
+      ['inf',   '∞人份。宇宙热寂之前能做完吗？'],
+    ] as [number | 'nan' | 'inf', string][],
+  },
+  en: {
+    label: 'Servings', unit: '', ingredient: 'Ingredient', amount: 'Amount', toTaste: 'to taste',
+    reset: t.reset, checkedHint: t.checkedHint, clearChecked: t.clearChecked,
+    easter: [
+      [0,       'Cooking for no one? Feeding the void?'],
+      [-1,      'Negative servings? Time-travel cooking not yet supported.'],
+      [0.09,    'Cooking for ants?'],
+      [999,     'Opening a restaurant? Call a supplier.'],
+      ['nan',   'Not a number. The kitchen does not accept philosophical input.'],
+      ['inf',   '∞ servings. Will you finish before heat death of the universe?'],
+    ] as [number | 'nan' | 'inf', string][],
+  },
+  ja: {
+    label: '人数', unit: '人前', ingredient: '食材', amount: '分量', toTaste: '適量',
+    reset: t.reset, checkedHint: t.checkedHint, clearChecked: t.clearChecked,
+    easter: [
+      [0,       '0人前？空気に料理を？'],
+      [-1,      'マイナスの人数？タイムトラベル料理法、未実装。'],
+      [0.09,    'アリのために料理してるの？'],
+      [999,     'レストランを開業？業者に電話した方がいい。'],
+      ['nan',   '数字じゃない。キッチンは哲学的入力を受け付けません。'],
+      ['inf',   '∞人前。宇宙の熱的死滅前に完成する？'],
+    ] as [number | 'nan' | 'inf', string][],
+  },
 }[lang];
 
 const cookingI18n = {
@@ -141,7 +179,27 @@ const jsonLd = {
         slug={dish.urlSlug} alternates={alternates} jsonLd={jsonLd}>
   <div class="dish-detail">
     <a href={`/${lang}/`} class="back-link">{t.backToList}</a>
-    <h1>{dishName}</h1>
+
+    <header class="dish-header">
+      <h1>{dishName}</h1>
+      <div class="dish-meta-row">
+        <span class="dish-meta-pill">📅 {dish.recipe.date}</span>
+        <span class="dish-meta-pill">🍽 {baseServings} {t.servingsUnit}</span>
+        <span class="dish-meta-pill">🥕 {ingredientData.length} {t.ingredientCountUnit}</span>
+        {categoryLabel && <span class="dish-meta-pill dish-meta-cat">{categoryLabel}</span>}
+        {tagLabels.map(tag => (
+          <span class="dish-meta-pill dish-meta-tag">#{tag}</span>
+        ))}
+      </div>
+    </header>
+
+    {sectionAnchors.length > 1 && (
+      <nav class="section-jump-nav" aria-label="Sections">
+        {sectionAnchors.map(sec => (
+          <a href={`#${sec.id}`}>{sec.label}</a>
+        ))}
+      </nav>
+    )}
 
     <Scaler
       client:load

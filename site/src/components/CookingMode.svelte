@@ -363,9 +363,9 @@
       <span class="cm-dish-name">{dishName}</span>
       <span class="cm-badge cm-badge-prep">{t.prepMode}</span>
       <div class="cm-srv-ctrl">
-        <button class="cm-srv-btn" on:click={() => servingsStore.update(v => Math.max(1, v - 1))}>−</button>
+        <button class="cm-srv-btn" on:click={() => servingsStore.update(v => Math.max(0.5, Math.round((v - 0.5) * 10) / 10))}>−</button>
         <span class="cm-srv-val">{$servingsStore}{t.servUnit}</span>
-        <button class="cm-srv-btn" on:click={() => servingsStore.update(v => v + 1)}>+</button>
+        <button class="cm-srv-btn" on:click={() => servingsStore.update(v => Math.round((v + 0.5) * 10) / 10)}>+</button>
       </div>
       <button class="cm-exit-btn" on:click={closeOverlay}>✕</button>
     </header>
@@ -430,9 +430,9 @@
         <span class="cm-step-counter">{t.step} {currentStep + 1}{t.of}{steps.length}</span>
       </div>
       <div class="cm-srv-ctrl">
-        <button class="cm-srv-btn" on:click={() => servingsStore.update(v => Math.max(1, v - 1))}>−</button>
+        <button class="cm-srv-btn" on:click={() => servingsStore.update(v => Math.max(0.5, Math.round((v - 0.5) * 10) / 10))}>−</button>
         <span class="cm-srv-val">{$servingsStore}{t.servUnit}</span>
-        <button class="cm-srv-btn" on:click={() => servingsStore.update(v => v + 1)}>+</button>
+        <button class="cm-srv-btn" on:click={() => servingsStore.update(v => Math.round((v + 0.5) * 10) / 10)}>+</button>
       </div>
       <button class="cm-exit-btn" on:click={closeOverlay}>✕</button>
     </header>
@@ -657,7 +657,7 @@
   border: 1px solid var(--border);
   border-radius: 6px;
   background: transparent;
-  color: var(--fg);
+  color: var(--text);
   font-size: 1.1rem;
   line-height: 1;
   cursor: pointer;
@@ -671,7 +671,7 @@
   font-variant-numeric: tabular-nums;
   min-width: 28px;
   text-align: center;
-  color: var(--fg-muted);
+  color: var(--text-muted);
 }
 
 /* ── Progress bar (cook) ─────────────────────────────────────────── */

@@ -35,6 +35,7 @@ const hreflangMap: Record<Lang, string> = { zh: 'zh-CN', en: 'en-US', ja: 'ja-JP
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0d1117" />
 
     <!-- Primary -->
     <title>{title} — {t.siteTitle}</title>
@@ -75,17 +76,19 @@ const hreflangMap: Record<Lang, string> = { zh: 'zh-CN', en: 'en-US', ja: 'ja-JP
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   </head>
   <body>
     <header class="site-header">
-      <div class="brand">
-        <a href={`/${lang}/`}>{t.siteTitle}</a>
-      </div>
-      <nav class="lang-switcher" aria-label="Language">
-        {LANGS.map((l, i) => (
-          <>
-            {i > 0 && <span>/</span>}
+      <div class="site-header-inner">
+        <div class="brand">
+          <a href={`/${lang}/`}>
+            <span class="brand-mark" aria-hidden="true">🔥</span>
+            <span>{t.siteTitle}</span>
+          </a>
+        </div>
+        <nav class="lang-switcher" aria-label="Language">
+          {LANGS.map((l) => (
             <a
               href={getLangHref(l)}
               class={l === lang ? 'active' : ''}
@@ -93,12 +96,20 @@ const hreflangMap: Record<Lang, string> = { zh: 'zh-CN', en: 'en-US', ja: 'ja-JP
             >
               {i18n[l].langName}
             </a>
-          </>
-        ))}
-      </nav>
+          ))}
+        </nav>
+      </div>
     </header>
     <main class="main-content">
       <slot />
     </main>
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <span>{t.siteTitle} · wok.yuzhes.com</span>
+        <a href="https://github.com/bkmashiro/cooking-log" target="_blank" rel="noopener noreferrer">
+          GitHub ↗
+        </a>
+      </div>
+    </footer>
   </body>
 </html>

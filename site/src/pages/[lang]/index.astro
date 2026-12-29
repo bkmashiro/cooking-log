@@ -12,15 +12,32 @@ const { lang } = Astro.params as { lang: Lang };
 const t = i18n[lang];
 const dishes = getAllDishes();
 
-// Serialize dish metadata for the client component
-const dishMeta = dishes.map(d => ({
-  name: d.recipe.dish[lang] || d.recipe.dish.zh,
-  slug: d.slug,
-  urlSlug: d.urlSlug,
-  date: d.recipe.date,
-  category: d.recipe.category ?? '',
-  tags: d.recipe.tags ?? [],
-}));
+// Serialize dish metadata + searchable text (all dish names, ingredients, tags, category)
+const dishMeta = dishes.map(d => {
+  const names = [d.recipe.dish.zh, d.recipe.dish.en, d.recipe.dish.ja].filter(Boolean);
+  const ingNames = (d.recipe.ingredients ?? []).flatMap(ing => {
+    if (typeof ing.name === 'string') return [ing.name];
+    return [ing.name.zh, ing.name.en, ing.name.ja].filter(Boolean);
+  });
+  const catKey = d.recipe.category ?? '';
+  const catLabel = catKey ? getCategoryLabel(catKey, lang) : '';
+  const tagKeys = d.recipe.tags ?? [];
+  const tagLabels = tagKeys.map(k => getTagLabel(k, lang));
+
+  return {
+    name: d.recipe.dish[lang] || d.recipe.dish.zh,
+    slug: d.slug,
+    urlSlug: d.urlSlug,
+    date: d.recipe.date,
+    category: catKey,
+    categoryLabel: catLabel,
+    tags: tagKeys,
+    ingredientCount: d.recipe.ingredients?.length ?? 0,
+    searchText: [...names, ...ingNames, catKey, catLabel, ...tagKeys, ...tagLabels, d.recipe.date]
+      .join(' ')
+      .toLowerCase(),
+  };
+});
 
 const categoryList = Object.keys(CATEGORIES).map(key => ({
   key,
@@ -36,16 +53,19 @@ const langLinks = LANGS.map(l => ({ l, label: i18n[l].langName }));
 ---
 
 <Layout lang={lang} title={t.allDishes}>
-  <h1 class="page-title">{t.siteTitle}</h1>
-  <p class="page-tagline">{t.tagline}</p>
-
-  <div class="section-label">{t.allDishes}</div>
+  <div class="page-hero">
+    <h1 class="page-title">{t.siteTitle}</h1>
+    <p class="page-tagline">{t.tagline}</p>
+  </div>
 
   <SearchFilter
     client:load
     dishes={dishMeta}
     lang={lang}
     t={{
+      allDishes: t.allDishes,
+      dishCountUnit: t.dishCountUnit,
+      ingredientCountUnit: t.ingredientCountUnit,
       searchPlaceholder: t.searchPlaceholder,
       allCategories: t.allCategories,
       noResults: t.noResults,
