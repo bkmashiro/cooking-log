@@ -349,7 +349,13 @@
 
 <!-- Entry button -->
 <div class="cm-entry">
-  <button class="cm-open-btn" on:click={openOverlay}>{t.enterCooking}</button>
+  <button type="button" class="cm-open-btn" on:click={openOverlay}>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 2c.5 3.5-2.5 5.5-2.5 9a4.5 4.5 0 0 0 9 0c0-2.5-1.5-4.5-2.5-5.5 0 2-1 3-2 3 .5-2.5-.5-5-2-6.5z" />
+      <path d="M4 20h16" />
+    </svg>
+    <span>{t.enterCooking}</span>
+  </button>
 </div>
 
 {#if open}
@@ -539,36 +545,52 @@
 
 <style>
 /* ── Entry ───────────────────────────────────────────────────────── */
-.cm-entry { margin: 16px 0 32px; }
+.cm-entry { margin: 0; }
 .cm-open-btn {
-  background: var(--bg-elevated);
-  border: 2px solid var(--accent);
-  color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: 1rem;
-  font-weight: 700;
-  padding: 10px 24px;
-  border-radius: var(--radius);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: #FBF9F4;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 9px 18px;
+  border-radius: 999px;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
-  letter-spacing: 0.04em;
+  box-shadow: var(--shadow-sm);
+  transition: background 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+  letter-spacing: 0.02em;
+  min-height: 40px;
 }
 .cm-open-btn:hover {
-  background: var(--accent);
-  color: #0d1117;
-  box-shadow: 0 0 16px rgba(230,168,23,0.4);
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(181, 82, 51, 0.28);
 }
 
-/* ── Overlay ─────────────────────────────────────────────────────── */
+/* ── Overlay (Warm Charcoal Culinary Focus Theme) ────────────────── */
 .cm-overlay {
+  --bg:           #171411;
+  --bg-surface:   #201C17;
+  --bg-elevated:  #2A251F;
+  --border:       #3B342C;
+  --text:         #F4EFE6;
+  --text-muted:   #A79C8F;
+  --accent:       #E27D56;
+  --green:        #6FA67A;
+  --red:          #E05D54;
   position: fixed;
   inset: 0;
   z-index: 9999;
   background: var(--bg);
-  font-family: var(--font-mono);
+  color: var(--text);
+  font-family: var(--font-sans);
   display: flex;
   flex-direction: column;
-  animation: cm-fade-in 0.25s ease forwards;
+  animation: cm-fade-in 0.22s ease forwards;
 }
 @keyframes cm-fade-in { from { opacity: 0 } to { opacity: 1 } }
 
@@ -594,8 +616,9 @@
 }
 .cm-dish-name {
   flex: 1;
-  font-weight: 700;
-  font-size: 1rem;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 1.12rem;
   color: var(--text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -899,13 +922,14 @@
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  padding: 8px 18px;
-  border-radius: var(--radius);
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  font-weight: 600;
+  padding: 10px 22px;
+  border-radius: 999px;
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
-  min-height: 44px; min-width: 100px;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  min-height: 48px; min-width: 112px;
 }
 .cm-nav-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
 .cm-nav-btn:disabled { opacity: 0.3; cursor: default; }
@@ -993,8 +1017,8 @@
 }
 .cm-step-current .cm-step-text {
   color: var(--text);
-  font-size: 1.12rem;
-  line-height: 1.65;
+  font-size: 1.24rem;
+  line-height: 1.72;
 }
 .cm-step-text :global(strong) { color: inherit; font-weight: 700; }
 

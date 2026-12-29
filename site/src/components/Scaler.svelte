@@ -202,7 +202,7 @@
                   {checked[idx] ? '✓' : ''}
                 </span>
                 <strong class="ing-name-text">{ing.name}</strong>
-                {#if ing.note}<em class="ing-note">({ing.note})</em>{/if}
+                {#if ing.note}<em class="ing-note">{ing.note}</em>{/if}
               </td>
               <td class="ing-amt-cell">
                 {#if ing.scale === 'to_taste' || ing.amount == null || ing.scale === 'fixed'}
@@ -229,21 +229,23 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
-  margin-right: 8px;
-  border-radius: 4px;
+  width: 18px;
+  height: 18px;
+  margin-right: 10px;
+  border-radius: 50%;
   border: 1.5px solid var(--border);
+  background: var(--bg-paper);
   font-size: 0.68rem;
   font-weight: 700;
-  color: #0d1117;
-  vertical-align: -2px;
-  transition: background 0.15s, border-color 0.15s;
+  color: #FBF9F4;
+  vertical-align: -3px;
+  flex-shrink: 0;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
 }
 
 .ing-check-dot.checked {
-  background: var(--green);
-  border-color: var(--green);
+  background: var(--sage);
+  border-color: var(--sage);
 }
 
 .ing-clear-btn {
@@ -251,24 +253,35 @@
   border: none;
   color: var(--accent);
   font-family: inherit;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
+  font-weight: 500;
   cursor: pointer;
-  padding: 0;
+  padding: 2px 4px;
 }
 
 .ing-clear-btn:hover {
   text-decoration: underline;
 }
 
-.ing-amt-cell { white-space: nowrap; }
+.ing-amt-cell {
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
 .ing-num {
-  font-weight: 700;
-  font-size: 1.05em;
+  font-weight: 600;
+  font-size: 1.02em;
 }
+
 .ing-unit {
-  font-size: 0.82em;
-  opacity: 0.75;
-  margin-left: 1px;
+  font-size: 0.8em;
+  opacity: 0.78;
+  margin-left: 2px;
 }
-.ing-amt-str { font-weight: 600; }
+
+.ing-amt-str {
+  font-weight: 500;
+  font-size: 0.92em;
+}
 </style>

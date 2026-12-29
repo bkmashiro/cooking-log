@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import SearchFilter from '../../components/SearchFilter.svelte';
 import { getAllDishes } from '../../lib/dishes';
-import { i18n, LANGS, CATEGORIES, TAGS, getCategoryLabel, getTagLabel, type Lang } from '../../lib/i18n';
+import { i18n, LANGS, CATEGORIES, TAGS, getCategoryLabel, getTagLabel, normalizeCategory, type Lang } from '../../lib/i18n';
 
 export function getStaticPaths() {
   return LANGS.map(lang => ({ params: { lang } }));
@@ -19,20 +19,37 @@ const dishMeta = dishes.map(d => {
     if (typeof ing.name === 'string') return [ing.name];
     return [ing.name.zh, ing.name.en, ing.name.ja].filter(Boolean);
   });
-  const catKey = d.recipe.category ?? '';
+  const localizedIngNames = (d.recipe.ingredients ?? []).map(ing =>
+    typeof ing.name === 'string' ? ing.name : (ing.name[lang] || ing.name.zh)
+  );
+  const catKey = normalizeCategory(d.recipe.category);
   const catLabel = catKey ? getCategoryLabel(catKey, lang) : '';
   const tagKeys = d.recipe.tags ?? [];
   const tagLabels = tagKeys.map(k => getTagLabel(k, lang));
+  const primaryName = d.recipe.dish[lang] || d.recipe.dish.zh;
+  const secondaryName =
+    lang === 'zh'
+      ? (d.recipe.dish.en || d.recipe.dish.ja || '')
+      : (d.recipe.dish.zh || '');
+
+  // Count numbered steps in prose if present
+  const proseText = d.prose[lang] || d.prose.zh || '';
+  const stepMatches = proseText.match(/^\d+\.\s+.+$/gm);
+  const stepCount = stepMatches ? stepMatches.length : 0;
 
   return {
-    name: d.recipe.dish[lang] || d.recipe.dish.zh,
+    name: primaryName,
+    secondaryName: secondaryName !== primaryName ? secondaryName : '',
     slug: d.slug,
     urlSlug: d.urlSlug,
     date: d.recipe.date,
+    baseServings: d.recipe.base_servings ?? 2,
     category: catKey,
     categoryLabel: catLabel,
     tags: tagKeys,
     ingredientCount: d.recipe.ingredients?.length ?? 0,
+    keyIngredients: localizedIngNames.slice(0, 4),
+    stepCount,
     searchText: [...names, ...ingNames, catKey, catLabel, ...tagKeys, ...tagLabels, d.recipe.date]
       .join(' ')
       .toLowerCase(),
@@ -50,13 +67,28 @@ const tagList = Object.keys(TAGS).map(key => ({
 }));
 
 const langLinks = LANGS.map(l => ({ l, label: i18n[l].langName }));
+const activeCategoryCount = new Set(dishMeta.map(d => d.category).filter(Boolean)).size;
 ---
 
 <Layout lang={lang} title={t.allDishes}>
-  <div class="page-hero">
+  <section class="page-hero">
+    <div class="hero-eyebrow">{t.archiveEyebrow}</div>
     <h1 class="page-title">{t.siteTitle}</h1>
     <p class="page-tagline">{t.tagline}</p>
-  </div>
+    <div class="hero-stats" aria-label="Archive summary">
+      <span class="hero-stat">
+        <strong>{dishes.length}</strong> {t.dishCountUnit}
+      </span>
+      <span class="hero-stat-dot" aria-hidden="true">·</span>
+      <span class="hero-stat">
+        <strong>{activeCategoryCount}</strong> {lang === 'zh' ? '个风味分类' : lang === 'ja' ? 'カテゴリー' : 'categories'}
+      </span>
+      <span class="hero-stat-dot" aria-hidden="true">·</span>
+      <span class="hero-stat">
+        <strong>3</strong> {lang === 'zh' ? '语种同步' : lang === 'ja' ? '言語対応' : 'languages'}
+      </span>
+    </div>
+  </section>
 
   <SearchFilter
     client:load
@@ -66,6 +98,8 @@ const langLinks = LANGS.map(l => ({ l, label: i18n[l].langName }));
       allDishes: t.allDishes,
       dishCountUnit: t.dishCountUnit,
       ingredientCountUnit: t.ingredientCountUnit,
+      servingsUnit: t.servingsUnit,
+      stepsUnit: t.stepsUnit,
       searchPlaceholder: t.searchPlaceholder,
       allCategories: t.allCategories,
       noResults: t.noResults,
