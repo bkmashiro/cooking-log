@@ -1,12 +1,12 @@
 import type { Ingredient, Locale, LocalizedString } from './types';
 
-export const SCALES: ReadonlyArray<[number, string, Record<Locale, string>]> = [
-  [0.25, '¼x', { zh: '½人份', en: '½ serving', ja: '½人前' }],
-  [0.5, '½x', { zh: '1人份', en: '1 serving', ja: '1人前' }],
-  [1.0, '1x', { zh: '2人份✦', en: '2 servings✦', ja: '2人前✦' }],
-  [1.5, '1½x', { zh: '3人份', en: '3 servings', ja: '3人前' }],
-  [2.0, '2x', { zh: '4人份', en: '4 servings', ja: '4人前' }],
-  [2.5, '2½x', { zh: '5人份', en: '5 servings', ja: '5人前' }],
+export const SCALES: ReadonlyArray<[number, string]> = [
+  [0.25, '¼x'],
+  [0.5, '½x'],
+  [1.0, '1x'],
+  [1.5, '1½x'],
+  [2.0, '2x'],
+  [2.5, '2½x'],
 ];
 
 export const BASE_IDX = 2;
@@ -111,6 +111,29 @@ export function scaleIngredientsForServings(
   });
 }
 
+export function formatServingCount(v: number): string {
+  for (const [fval, fstr] of FRACTIONS) {
+    if (Math.abs(v - fval) < 0.015) return fstr;
+  }
+  if (Math.abs(v - Math.round(v)) < 0.015) {
+    return String(Math.round(v));
+  }
+  return Number(v.toFixed(2)).toString();
+}
+
+export function formatServingLabel(servings: number, locale: Locale, isBase = false): string {
+  const display = formatServingCount(servings);
+  const star = isBase ? '✦' : '';
+  switch (locale) {
+    case 'zh':
+      return `${display}人份${star}`;
+    case 'en':
+      return `${display} ${servings <= 1 ? 'serving' : 'servings'}${star}`;
+    case 'ja':
+      return `${display}人前${star}`;
+  }
+}
+
 export function buildScaledTable(
   ingredients: Ingredient[],
   baseServings: number,
@@ -118,11 +141,13 @@ export function buildScaledTable(
   todayIso?: string,
 ): string {
   const today = todayIso ?? new Date().toISOString().slice(0, 10);
+  const safeBase = baseServings > 0 ? baseServings : 2;
+  const baseDisplay = formatServingCount(safeBase);
 
   const baseLabel: Record<Locale, string> = {
-    zh: `基础份量：${baseServings}人份`,
-    en: `base: ${baseServings} servings`,
-    ja: `基準：${baseServings}人前`,
+    zh: `基础份量：${baseDisplay}人份`,
+    en: `base: ${baseDisplay} ${safeBase <= 1 ? 'serving' : 'servings'}`,
+    ja: `基準：${baseDisplay}人前`,
   };
   const noteLabel: Record<Locale, string> = {
     zh: '`discrete` 食材已取整至½步进；`适量` 食材不参与换算。',
@@ -152,7 +177,10 @@ export function buildScaledTable(
 
   const headerCells = [
     nameHeader[locale],
-    ...SCALES.map(([, label, servings]) => `${label}<br/>(${servings[locale]})`),
+    ...SCALES.map(
+      ([mult, label], idx) =>
+        `${label}<br/>(${formatServingLabel(safeBase * mult, locale, idx === BASE_IDX)})`,
+    ),
   ];
   const headerRow = `| ${headerCells.join(' | ')} |`;
   const sepRow = `|${[':---', ...SCALES.map(() => '---:')].join('|')}|`;

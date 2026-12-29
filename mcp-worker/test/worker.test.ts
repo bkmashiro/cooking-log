@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { extractMcpToken, timingSafeTokenEqual, verifyRequestToken } from '../src/auth';
-import type { CommitResult, FileCommitInput, GitHubClient } from '../src/github';
+import {
+  extractBearerToken,
+  extractMcpToken,
+  isValidMcpTokenConfig,
+  MIN_MCP_TOKEN_BYTES,
+  timingSafeTokenEqual,
+  verifyRequestToken,
+} from '../src/auth';
+import { GitHubApiError, type CommitResult, type FileCommitInput, type GitHubClient } from '../src/github';
 import { upsertCookingLogIndex } from '../src/indexSync';
-import { handleMcpRequest } from '../src/mcp';
+import { handleMcpRequest, MAX_REQUEST_BODY_BYTES } from '../src/mcp';
 import {
   buildScaledTable,
   formatAmount,
@@ -118,29 +125,126 @@ describe('auth', () => {
     expect(await timingSafeTokenEqual('', 'tok_abc')).toBe(false);
   });
 
-  it('returns 404 from worker fetch when token is wrong or missing', async () => {
-    const env = {
-      MCP_TOKEN: 'super-secret-high-entropy-token',
+  it('enforces minimum 32-byte MCP_TOKEN length and refuses service when too short', async () => {
+    const shortToken = 'a'.repeat(MIN_MCP_TOKEN_BYTES - 1);
+    const validToken = 'a'.repeat(MIN_MCP_TOKEN_BYTES);
+
+    expect(isValidMcpTokenConfig(undefined)).toBe(false);
+    expect(isValidMcpTokenConfig('')).toBe(false);
+    expect(isValidMcpTokenConfig(shortToken)).toBe(false);
+    expect(isValidMcpTokenConfig(validToken)).toBe(true);
+
+    const shortEnv = {
+      MCP_TOKEN: shortToken,
       GITHUB_TOKEN: 'ghp_dummy',
       GITHUB_OWNER: 'bkmashiro',
       GITHUB_REPO: 'cooking-log',
       GITHUB_BRANCH: 'main',
     };
 
+    const resPath = await worker.fetch(
+      new Request(`https://wok.yuzhes.com/mcp/${shortToken}`, {
+        method: 'POST',
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }),
+      }),
+      shortEnv,
+    );
+    expect(resPath.status).toBe(404);
+
+    const resBearer = await worker.fetch(
+      new Request('https://wok.yuzhes.com/mcp/', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${shortToken}` },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }),
+      }),
+      shortEnv,
+    );
+    expect(resBearer.status).toBe(404);
+  });
+
+  it('supports Authorization: Bearer (preferred) and path token (compatibility) and returns 404 on mismatch', async () => {
+    const validToken = 'super-secret-high-entropy-token-32bytes';
+    const env = {
+      MCP_TOKEN: validToken,
+      GITHUB_TOKEN: 'ghp_dummy',
+      GITHUB_OWNER: 'bkmashiro',
+      GITHUB_REPO: 'cooking-log',
+      GITHUB_BRANCH: 'main',
+    };
+
+    expect(
+      extractBearerToken(
+        new Request('https://wok.yuzhes.com/mcp/', {
+          headers: { Authorization: `Bearer ${validToken}` },
+        }),
+      ),
+    ).toBe(validToken);
+
+    // Wrong path token -> 404
     const wrongRes = await worker.fetch(
       new Request('https://wok.yuzhes.com/mcp/wrong-token', { method: 'POST', body: '{}' }),
       env,
     );
     expect(wrongRes.status).toBe(404);
 
-    const staticRes = await worker.fetch(new Request('https://wok.yuzhes.com/zh/'), env);
+    // Non-/mcp path -> 404 even with valid Bearer header
+    const staticRes = await worker.fetch(
+      new Request('https://wok.yuzhes.com/zh/', {
+        headers: { Authorization: `Bearer ${validToken}` },
+      }),
+      env,
+    );
     expect(staticRes.status).toBe(404);
 
-    const okAuth = await verifyRequestToken(
-      new Request('https://wok.yuzhes.com/mcp/super-secret-high-entropy-token'),
-      env.MCP_TOKEN,
+    // Valid path token -> authorized
+    expect(
+      await verifyRequestToken(
+        new Request(`https://wok.yuzhes.com/mcp/${validToken}`),
+        env.MCP_TOKEN,
+      ),
+    ).toBe(true);
+
+    // Valid Bearer token on /mcp/ and /mcp/<unguessable-path> -> authorized
+    expect(
+      await verifyRequestToken(
+        new Request('https://wok.yuzhes.com/mcp/', {
+          headers: { Authorization: `Bearer ${validToken}` },
+        }),
+        env.MCP_TOKEN,
+      ),
+    ).toBe(true);
+    expect(
+      await verifyRequestToken(
+        new Request('https://wok.yuzhes.com/mcp/unguessable-subpath', {
+          headers: { Authorization: `Bearer ${validToken}` },
+        }),
+        env.MCP_TOKEN,
+      ),
+    ).toBe(true);
+
+    // Invalid Bearer header must NOT fall back to path token
+    expect(
+      await verifyRequestToken(
+        new Request(`https://wok.yuzhes.com/mcp/${validToken}`, {
+          headers: { Authorization: 'Bearer wrong-token' },
+        }),
+        env.MCP_TOKEN,
+      ),
+    ).toBe(false);
+
+    // End-to-end ping with Bearer token succeeds
+    const pingRes = await worker.fetch(
+      new Request('https://wok.yuzhes.com/mcp/', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${validToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }),
+      }),
+      env,
     );
-    expect(okAuth).toBe(true);
+    expect(pingRes.status).toBe(200);
   });
 });
 
@@ -180,6 +284,37 @@ describe('scaling', () => {
 
     const reinjected = injectScaledTable(injected, table);
     expect(reinjected).toBe(injected);
+  });
+
+  it('computes dynamic column headers for non-2 base_servings (1, 4, 12, 30)', () => {
+    const ing = [{ name: { zh: '细砂糖', en: 'Sugar', ja: '砂糖' }, amount: 100, unit: 'g', scale: 'linear' as const }];
+
+    const table4Zh = buildScaledTable(ing, 4, 'zh', '2026-07-10');
+    expect(table4Zh).toContain('基础份量：4人份');
+    expect(table4Zh).toContain(
+      '| 食材 | ¼x<br/>(1人份) | ½x<br/>(2人份) | 1x<br/>(4人份✦) | 1½x<br/>(6人份) | 2x<br/>(8人份) | 2½x<br/>(10人份) |',
+    );
+    expect(table4Zh).not.toContain('2人份✦');
+
+    const table12En = buildScaledTable(ing, 12, 'en', '2026-07-10');
+    expect(table12En).toContain('base: 12 servings');
+    expect(table12En).toContain(
+      '| Ingredient | ¼x<br/>(3 servings) | ½x<br/>(6 servings) | 1x<br/>(12 servings✦) | 1½x<br/>(18 servings) | 2x<br/>(24 servings) | 2½x<br/>(30 servings) |',
+    );
+
+    const table30Zh = buildScaledTable(ing, 30, 'zh', '2026-07-10');
+    expect(table30Zh).toContain('基础份量：30人份');
+    expect(table30Zh).toContain(
+      '| 食材 | ¼x<br/>(7.5人份) | ½x<br/>(15人份) | 1x<br/>(30人份✦) | 1½x<br/>(45人份) | 2x<br/>(60人份) | 2½x<br/>(75人份) |',
+    );
+
+    const table1En = buildScaledTable(ing, 1, 'en', '2026-07-10');
+    expect(table1En).toContain('base: 1 serving');
+    expect(table1En).toContain('1x<br/>(1 serving✦)');
+    expect(table1En).toContain('1½x<br/>(1½ servings)');
+
+    const table4Ja = buildScaledTable(ing, 4, 'ja', '2026-07-10');
+    expect(table4Ja).toContain('1x<br/>(4人前✦)');
   });
 
   it('scales ingredients dynamically for arbitrary servings', () => {
@@ -387,5 +522,218 @@ describe('MCP Streamable HTTP protocol & tools', () => {
     expect(mock.commits.length).toBe(2);
     expect(mock.files.get('dishes/2026-04-07-黑椒牛小排/zh.md')).toContain('**2026-07-11 二次复盘**');
     expect(mock.files.get('dishes/2026-04-07-黑椒牛小排/zh.md')).toContain('- 加一点红酒收汁更香');
+  });
+
+  it('validates Origin header and omits wildcard CORS', async () => {
+    const mock = createMockGitHub({});
+    const pingBody = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' });
+
+    // No Origin (cloud agent) -> allowed, no Access-Control-Allow-Origin header
+    const noOriginRes = await handleMcpRequest(
+      new Request('https://wok.yuzhes.com/mcp/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: pingBody,
+      }),
+      mock.client,
+    );
+    expect(noOriginRes.status).toBe(200);
+    expect(noOriginRes.headers.get('Access-Control-Allow-Origin')).toBeNull();
+    expect(noOriginRes.headers.get('Vary')).toBe('Origin');
+
+    // Allowed Origin -> 200 with exact Origin echoed
+    const allowedRes = await handleMcpRequest(
+      new Request('https://wok.yuzhes.com/mcp/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'https://wok.yuzhes.com',
+        },
+        body: pingBody,
+      }),
+      mock.client,
+    );
+    expect(allowedRes.status).toBe(200);
+    expect(allowedRes.headers.get('Access-Control-Allow-Origin')).toBe('https://wok.yuzhes.com');
+    expect(allowedRes.headers.get('Vary')).toBe('Origin');
+
+    // Disallowed Origin -> 403 without Access-Control-Allow-Origin
+    const evilRes = await handleMcpRequest(
+      new Request('https://wok.yuzhes.com/mcp/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'https://evil.example',
+        },
+        body: pingBody,
+      }),
+      mock.client,
+    );
+    expect(evilRes.status).toBe(403);
+    expect(evilRes.headers.get('Access-Control-Allow-Origin')).toBeNull();
+
+    // Origin: null -> 403
+    const nullOriginRes = await handleMcpRequest(
+      new Request('https://wok.yuzhes.com/mcp/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'null',
+        },
+        body: pingBody,
+      }),
+      mock.client,
+    );
+    expect(nullOriginRes.status).toBe(403);
+
+    // OPTIONS preflight via worker.fetch: allowed Origin -> 204; disallowed Origin -> 404
+    const env = {
+      MCP_TOKEN: 'super-secret-high-entropy-token-32bytes',
+      GITHUB_TOKEN: 'ghp_dummy',
+      GITHUB_OWNER: 'bkmashiro',
+      GITHUB_REPO: 'cooking-log',
+      GITHUB_BRANCH: 'main',
+    };
+    const allowedPreflight = await worker.fetch(
+      new Request('https://wok.yuzhes.com/mcp/', {
+        method: 'OPTIONS',
+        headers: { Origin: 'https://wok.yuzhes.com' },
+      }),
+      env,
+    );
+    expect(allowedPreflight.status).toBe(204);
+    expect(allowedPreflight.headers.get('Access-Control-Allow-Origin')).toBe('https://wok.yuzhes.com');
+    expect(allowedPreflight.headers.get('Access-Control-Allow-Headers')).toContain('Authorization');
+
+    const evilPreflight = await worker.fetch(
+      new Request('https://wok.yuzhes.com/mcp/', {
+        method: 'OPTIONS',
+        headers: { Origin: 'https://evil.example' },
+      }),
+      env,
+    );
+    expect(evilPreflight.status).toBe(404);
+  });
+
+  it('rejects oversized bodies (>256 KiB), rejects JSON-RPC array batches, and sanitizes GitHub errors', async () => {
+    const mock = createMockGitHub({});
+
+    // Oversized body -> 413
+    const hugePayload = JSON.stringify({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'ping',
+      params: { pad: 'x'.repeat(MAX_REQUEST_BODY_BYTES + 100) },
+    });
+    const tooLargeRes = await handleMcpRequest(
+      new Request('https://wok.yuzhes.com/mcp/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: hugePayload,
+      }),
+      mock.client,
+    );
+    expect(tooLargeRes.status).toBe(413);
+
+    // JSON-RPC array batch -> 400 (MCP 2025-06-18)
+    const batchRes = await handleMcpRequest(
+      new Request('https://wok.yuzhes.com/mcp/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify([
+          { jsonrpc: '2.0', id: 1, method: 'ping' },
+          { jsonrpc: '2.0', id: 2, method: 'ping' },
+        ]),
+      }),
+      mock.client,
+    );
+    expect(batchRes.status).toBe(400);
+
+    // Sanitized upstream GitHubApiError
+    const failingClient: GitHubClient = {
+      ...mock.client,
+      async listDishEntries() {
+        throw new GitHubApiError(502, 'Upstream GitHub API request failed (HTTP 502).');
+      },
+    };
+    const errRes = await callMcp(failingClient, {
+      jsonrpc: '2.0',
+      id: 9,
+      method: 'tools/call',
+      params: { name: 'list_dishes', arguments: {} },
+    });
+    expect(errRes.status).toBe(200);
+    expect(errRes.json.result.isError).toBe(true);
+    expect(errRes.json.result.content[0].text).toBe(
+      'Tool execution failed: Upstream GitHub API error (HTTP 502)',
+    );
+  });
+
+  it('re-injects scaled tables into all untouched existing locale files when upsert_recipe updates recipe.yaml', async () => {
+    const oldEnTable = buildScaledTable(
+      [{ name: { zh: '牛小排', en: 'Short Ribs', ja: '牛バラ肉' }, amount: 500, unit: 'g', scale: 'linear' }],
+      2,
+      'en',
+      '2026-04-07',
+    );
+    const oldJaTable = buildScaledTable(
+      [{ name: { zh: '牛小排', en: 'Short Ribs', ja: '牛バラ肉' }, amount: 500, unit: 'g', scale: 'linear' }],
+      2,
+      'ja',
+      '2026-04-07',
+    );
+
+    const existingEnMd = injectScaledTable(
+      `# Black Pepper Short Ribs\n\n## Method\n\n1. Sear the ribs.\n\n## Key Tips\n\n- Keep the pan hot.\n\n## Feedback\n\n- Great!\n`,
+      oldEnTable,
+    );
+    const existingJaMd = injectScaledTable(
+      `# 黒胡椒牛バラ肉\n\n## 作り方\n\n1. 牛肉を焼く。\n\n## ポイント\n\n- 強火で焼く。\n\n## フィードバック\n\n- 美味しい！\n`,
+      oldJaTable,
+    );
+
+    const mock = createMockGitHub({
+      'dishes/2026-04-07-黑椒牛小排/recipe.yaml': SAMPLE_YAML,
+      'dishes/2026-04-07-黑椒牛小排/zh.md': SAMPLE_ZH_MD,
+      'dishes/2026-04-07-黑椒牛小排/en.md': existingEnMd,
+      'dishes/2026-04-07-黑椒牛小排/ja.md': existingJaMd,
+      'cooking-log.md': `| 日期 Date | 中文 | English | 日本語 |\n|-----------|------|---------|--------|\n| 2026-04-07 | [黑椒牛小排](dishes/2026-04-07-黑椒牛小排/zh.md) | [Black Pepper Short Ribs](dishes/2026-04-07-黑椒牛小排/en.md) | [黒胡椒牛バラ肉](dishes/2026-04-07-黑椒牛小排/ja.md) |\n`,
+    });
+
+    const updatedYaml = SAMPLE_YAML.replace('amount: 500', 'amount: 600');
+    const res = await callMcp(mock.client, {
+      jsonrpc: '2.0',
+      id: 10,
+      method: 'tools/call',
+      params: {
+        name: 'upsert_recipe',
+        arguments: {
+          slug: '2026-04-07-黑椒牛小排',
+          recipe_yaml: updatedYaml,
+          zh_md: SAMPLE_ZH_MD,
+        },
+      },
+    });
+
+    expect(res.json.result.isError).toBeUndefined();
+    const data = JSON.parse(res.json.result.content[0].text);
+    expect(data.locales_written).toEqual(['zh']);
+    expect(data.locales_rescaled).toEqual(['en', 'ja']);
+    expect(data.files_committed).toEqual([
+      'dishes/2026-04-07-黑椒牛小排/recipe.yaml',
+      'dishes/2026-04-07-黑椒牛小排/zh.md',
+      'dishes/2026-04-07-黑椒牛小排/en.md',
+      'dishes/2026-04-07-黑椒牛小排/ja.md',
+      'cooking-log.md',
+    ]);
+
+    const newEn = mock.files.get('dishes/2026-04-07-黑椒牛小排/en.md')!;
+    const newJa = mock.files.get('dishes/2026-04-07-黑椒牛小排/ja.md')!;
+    expect(newEn).toContain('**600g**');
+    expect(newEn).not.toContain('**500g**');
+    expect(newEn).toContain('1. Sear the ribs.');
+    expect(newJa).toContain('**600g**');
+    expect(newJa).not.toContain('**500g**');
+    expect(newJa).toContain('1. 牛肉を焼く。');
   });
 });

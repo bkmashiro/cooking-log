@@ -18,6 +18,16 @@ export interface CommitResult {
   files: string[];
 }
 
+export class GitHubApiError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = 'GitHubApiError';
+    this.status = status;
+  }
+}
+
 export interface GitHubClient {
   listDishEntries(): Promise<Map<string, Set<string>>>;
   batchGetFiles(paths: string[]): Promise<Map<string, string>>;
@@ -55,8 +65,9 @@ export function createGitHubClient(env: Env): GitHubClient {
       headers: headers(init?.headers as Record<string, string> | undefined),
     });
     if (!res.ok) {
-      const body = await res.text().catch(() => '');
-      throw new Error(`GitHub API ${res.status} ${res.statusText}: ${body.slice(0, 300)}`);
+      // Drain body without returning raw upstream content to clients
+      await res.text().catch(() => '');
+      throw new GitHubApiError(res.status, `Upstream GitHub API request failed (HTTP ${res.status}).`);
     }
     return (await res.json()) as T;
   }
@@ -114,7 +125,7 @@ export function createGitHubClient(env: Env): GitHubClient {
         });
 
         if (resp.errors && resp.errors.length > 0 && !resp.data?.repository) {
-          throw new Error(`GitHub GraphQL error: ${resp.errors.map((e) => e.message).join('; ')}`);
+          throw new GitHubApiError(502, 'Upstream GitHub GraphQL request failed.');
         }
 
         const repoObj = resp.data?.repository ?? {};
@@ -137,8 +148,8 @@ export function createGitHubClient(env: Env): GitHubClient {
       );
       if (res.status === 404) return null;
       if (!res.ok) {
-        const body = await res.text().catch(() => '');
-        throw new Error(`GitHub API ${res.status}: ${body.slice(0, 300)}`);
+        await res.text().catch(() => '');
+        throw new GitHubApiError(res.status, `Upstream GitHub API request failed (HTTP ${res.status}).`);
       }
       const data = (await res.json()) as { content?: string; encoding?: string };
       if (!data.content) return null;

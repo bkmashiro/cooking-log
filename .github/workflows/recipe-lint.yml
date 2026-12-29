@@ -1,8 +1,13 @@
 name: 🧑‍🍳 Recipe Linter
 
-# Recipe validation is now performed inline by the Cloudflare Worker MCP server
-# (mcp-worker/) before committing. Keep this workflow as a manual fallback.
+# Repository-level gate for all dish changes (complements MCP Worker inline validation).
 on:
+  push:
+    paths:
+      - 'dishes/**'
+  pull_request:
+    paths:
+      - 'dishes/**'
   workflow_dispatch:
 
 jobs:

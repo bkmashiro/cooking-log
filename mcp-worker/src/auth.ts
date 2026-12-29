@@ -1,8 +1,36 @@
 /**
- * Constant-time path token verification.
- * Matches `/mcp/<token>` (optional trailing slash) and compares SHA-256 digests
+ * Constant-time token verification for MCP requests.
+ * Supports:
+ * 1. Preferred: `Authorization: Bearer <MCP_TOKEN>` on `/mcp`, `/mcp/`, or `/mcp/<segment>`
+ * 2. Compatibility fallback: path token `/mcp/<MCP_TOKEN>`
+ *
+ * Enforces a minimum 32-byte `MCP_TOKEN` length and compares SHA-256 digests
  * so neither token bytes nor token length leak via timing.
  */
+
+export const MIN_MCP_TOKEN_BYTES = 32;
+
+const MCP_PATH_REGEX = /^\/mcp(?:\/[^/]*)?\/?$/;
+
+export function isMcpPath(pathname: string): boolean {
+  return MCP_PATH_REGEX.test(pathname);
+}
+
+export function isValidMcpTokenConfig(expectedToken: string | undefined): boolean {
+  if (!expectedToken) return false;
+  const trimmed = expectedToken.trim();
+  if (trimmed.length === 0 || trimmed !== expectedToken) return false;
+  return new TextEncoder().encode(trimmed).byteLength >= MIN_MCP_TOKEN_BYTES;
+}
+
+export function extractBearerToken(request: Request): string | null {
+  const authHeader = request.headers.get('Authorization');
+  if (!authHeader) return null;
+  const match = authHeader.match(/^Bearer\s+(.+)$/i);
+  if (!match) return null;
+  const token = match[1].trim();
+  return token.length > 0 ? token : null;
+}
 
 export function extractMcpToken(pathname: string): string | null {
   const match = pathname.match(/^\/mcp\/([^/]+)\/?$/);
@@ -43,9 +71,21 @@ export async function timingSafeTokenEqual(provided: string, expected: string): 
 }
 
 export async function verifyRequestToken(request: Request, expectedToken: string | undefined): Promise<boolean> {
-  if (!expectedToken || expectedToken.trim().length === 0) return false;
+  if (!isValidMcpTokenConfig(expectedToken)) return false;
+
   const url = new URL(request.url);
+  if (!isMcpPath(url.pathname)) return false;
+
+  // Prefer Authorization: Bearer <token>; if an Authorization header is present,
+  // do not silently fall back to path token on mismatch.
+  const authHeader = request.headers.get('Authorization');
+  if (authHeader !== null) {
+    const bearer = extractBearerToken(request);
+    if (!bearer) return false;
+    return timingSafeTokenEqual(bearer, expectedToken!);
+  }
+
   const provided = extractMcpToken(url.pathname);
   if (!provided) return false;
-  return timingSafeTokenEqual(provided, expectedToken);
+  return timingSafeTokenEqual(provided, expectedToken!);
 }

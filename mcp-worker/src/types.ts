@@ -30,6 +30,7 @@ export interface Env {
   GITHUB_OWNER: string;
   GITHUB_REPO: string;
   GITHUB_BRANCH: string;
+  ALLOWED_ORIGINS?: string;
 }
 
 export interface DishSummary {

@@ -1,0 +1,4 @@
+# Local development secrets for `npm run dev` (copy to .dev.vars; never commit .dev.vars).
+# MCP_TOKEN must be at least 32 bytes (e.g. `openssl rand -hex 32`).
+MCP_TOKEN=replace-with-at-least-32-bytes-high-entropy-secret
+GITHUB_TOKEN=github_pat_replace_me

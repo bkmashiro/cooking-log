@@ -510,6 +510,16 @@ export async function handleToolCall(
         existingFiles ? extractLocalesFromFiles(existingFiles) : [],
       );
 
+      // Re-inject scaled tables into all existing untouched locale files so no
+      // language is left with stale ingredient quantities after a recipe.yaml update.
+      const untouchedLocales = LOCALES.filter(
+        (l) => markdownMap[l] === undefined && existingFiles?.has(`${l}.md`),
+      );
+      const untouchedContents =
+        untouchedLocales.length > 0
+          ? await gh.batchGetFiles(untouchedLocales.map((l) => `dishes/${slug}/${l}.md`))
+          : new Map<string, string>();
+
       const filesToCommit: FileCommitInput[] = [
         {
           path: `dishes/${slug}/recipe.yaml`,
@@ -517,16 +527,31 @@ export async function handleToolCall(
         },
       ];
 
+      const rescaledLocales: Locale[] = [];
+
       for (const locale of LOCALES) {
         const rawMd = markdownMap[locale];
-        if (rawMd === undefined) continue;
-        availableLocales.add(locale);
-        const tableBlock = buildScaledTable(recipe.ingredients, baseServings, locale, todayIso);
-        const scaledMd = injectScaledTable(rawMd, tableBlock);
-        filesToCommit.push({
-          path: `dishes/${slug}/${locale}.md`,
-          content: scaledMd.endsWith('\n') ? scaledMd : `${scaledMd}\n`,
-        });
+        if (rawMd !== undefined) {
+          availableLocales.add(locale);
+          const tableBlock = buildScaledTable(recipe.ingredients, baseServings, locale, todayIso);
+          const scaledMd = injectScaledTable(rawMd, tableBlock);
+          filesToCommit.push({
+            path: `dishes/${slug}/${locale}.md`,
+            content: scaledMd.endsWith('\n') ? scaledMd : `${scaledMd}\n`,
+          });
+          continue;
+        }
+
+        const existingMd = untouchedContents.get(`dishes/${slug}/${locale}.md`);
+        if (existingMd !== undefined) {
+          const tableBlock = buildScaledTable(recipe.ingredients, baseServings, locale, todayIso);
+          const scaledMd = injectScaledTable(existingMd, tableBlock);
+          filesToCommit.push({
+            path: `dishes/${slug}/${locale}.md`,
+            content: scaledMd.endsWith('\n') ? scaledMd : `${scaledMd}\n`,
+          });
+          rescaledLocales.push(locale);
+        }
       }
 
       const updatedIndex = upsertCookingLogIndex(existingIndex, slug, recipe, availableLocales);
@@ -547,6 +572,7 @@ export async function handleToolCall(
         slug,
         dish: dishName,
         locales_written: Object.keys(markdownMap),
+        locales_rescaled: rescaledLocales,
         commit_sha: commit.sha,
         commit_url: commit.url,
         files_committed: commit.files,
