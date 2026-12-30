@@ -1,0 +1,48 @@
+dish:
+  zh: 青椒滑炒鸡柳
+  en: Velveting Chicken Strips with Green Pepper
+  ja: ピーマンと鶏むね肉の滑炒め
+
+date: 2026-12-29
+url_slug: 2026-12-29-velveting-chicken-strips-green-pepper
+base_servings: 2
+category: main
+tags: [chinese, chicken, stir-fry, quick]
+
+ingredients:
+  - name: { zh: 鸡胸肉, en: Chicken breast, ja: 鶏むね肉 }
+    amount: 300
+    unit: g
+    scale: linear
+  - name: { zh: 青椒（或彩椒）, en: Green pepper or bell pepper, ja: ピーマンまたはパプリカ }
+    amount: 2
+    unit: 个
+    scale: linear
+  - name: { zh: 蒜片, en: Sliced garlic, ja: にんにく薄切り }
+    amount: 3
+    unit: 瓣
+    scale: linear
+  - name: { zh: 蛋清, en: Egg white, ja: 卵白 }
+    amount: 1
+    unit: 个
+    scale: linear
+  - name: { zh: 淀粉, en: Cornstarch, ja: 片栗粉 }
+    amount: 1
+    unit: tbsp
+    scale: linear
+  - name: { zh: 生抽, en: Light soy sauce, ja: 薄口醤油 }
+    amount: 1
+    unit: tbsp
+    scale: linear
+  - name: { zh: 白胡椒粉, en: White pepper, ja: 白こしょう }
+    amount: 0.5
+    unit: tsp
+    scale: linear
+  - name: { zh: 盐, en: Salt, ja: 塩 }
+    amount: 0.5
+    unit: tsp
+    scale: linear
+  - name: { zh: 食用油, en: Cooking oil, ja: サラダ油 }
+    amount: 2
+    unit: tbsp
+    scale: linear
