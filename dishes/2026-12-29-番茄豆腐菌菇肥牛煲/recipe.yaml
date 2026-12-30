@@ -1,0 +1,52 @@
+dish:
+  zh: 番茄豆腐菌菇肥牛煲
+  en: Tomato Tofu Mushroom Beef Hot Pot
+  ja: トマトと豆腐ときのこの牛肉鍋
+
+date: 2026-12-29
+url_slug: 2026-12-29-tomato-tofu-mushroom-beef-pot
+base_servings: 2
+category: main
+tags: [chinese, beef, tomato, tofu, one-pot]
+
+ingredients:
+  - name: { zh: 肥牛卷, en: Sliced beef rolls, ja: 牛バラ薄切り }
+    amount: 200
+    unit: g
+    scale: linear
+  - name: { zh: 熟番茄, en: Ripe tomatoes, ja: 完熟トマト }
+    amount: 2
+    unit: 个
+    scale: linear
+  - name: { zh: 北豆腐（或老豆腐）, en: Firm tofu, ja: 木綿豆腐 }
+    amount: 200
+    unit: g
+    scale: linear
+  - name: { zh: 金针菇, en: Enoki mushrooms, ja: えのき茸 }
+    amount: 150
+    unit: g
+    scale: linear
+  - name: { zh: 生姜, en: Ginger, ja: しょうが }
+    amount: 3
+    unit: 片
+    scale: linear
+  - name: { zh: 生抽, en: Light soy sauce, ja: 薄口醤油 }
+    amount: 1.5
+    unit: tbsp
+    scale: linear
+  - name: { zh: 番茄酱, en: Ketchup, ja: トマトケチャップ }
+    amount: 1
+    unit: tbsp
+    scale: linear
+  - name: { zh: 盐, en: Salt, ja: 塩 }
+    amount: 1
+    unit: tsp
+    scale: linear
+  - name: { zh: 食用油, en: Cooking oil, ja: サラダ油 }
+    amount: 1
+    unit: tbsp
+    scale: linear
+  - name: { zh: 开水, en: Boiling water, ja: 熱湯 }
+    amount: 500
+    unit: ml
+    scale: linear
