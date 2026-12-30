@@ -1,0 +1,52 @@
+dish:
+  zh: 白灼菜心
+  en: Blanched Choy Sum with Garlic Soy Sauce
+  ja: 菜心の白灼（にんにく醤油がけ）
+
+date: 2026-12-29
+url_slug: 2026-12-29-blanched-choy-sum
+base_servings: 2
+category: vegetables
+tags: [chinese, vegetables, blanched, quick]
+
+ingredients:
+  - name: { zh: 菜心, en: Choy sum, ja: 菜心 }
+    amount: 350
+    unit: g
+    scale: linear
+  - name: { zh: 蒜末, en: Minced garlic, ja: にんにくみじん切り }
+    amount: 3
+    unit: 瓣
+    scale: linear
+  - name: { zh: 红椒丝, en: Red pepper julienne, ja: 赤唐辛子細切り }
+    amount: 0.5
+    unit: 个
+    scale: linear
+  - name: { zh: 生抽, en: Light soy sauce, ja: 薄口醤油 }
+    amount: 2
+    unit: tbsp
+    scale: linear
+  - name: { zh: 蚝油, en: Oyster sauce, ja: オイスターソース }
+    amount: 1
+    unit: tbsp
+    scale: linear
+  - name: { zh: 白糖, en: Sugar, ja: 砂糖 }
+    amount: 0.5
+    unit: tbsp
+    scale: linear
+  - name: { zh: 温水, en: Warm water, ja: ぬるま湯 }
+    amount: 2
+    unit: tbsp
+    scale: linear
+  - name: { zh: 香油, en: Sesame oil, ja: ごま油 }
+    amount: 0.5
+    unit: tsp
+    scale: linear
+  - name: { zh: 盐, en: Salt, ja: 塩 }
+    amount: 1
+    unit: tsp
+    scale: linear
+  - name: { zh: 食用油, en: Cooking oil, ja: サラダ油 }
+    amount: 1.5
+    unit: tbsp
+    scale: linear

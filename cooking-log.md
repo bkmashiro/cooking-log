@@ -4,6 +4,7 @@
 
 | 日期 Date | 中文 | English | 日本語 |
 |-----------|------|---------|--------|
+| 2026-12-29 | [白灼菜心](dishes/2026-12-29-白灼菜心/zh.md) | [Blanched Choy Sum with Garlic Soy Sauce](dishes/2026-12-29-白灼菜心/en.md) | [菜心の白灼（にんにく醤油がけ）](dishes/2026-12-29-白灼菜心/ja.md) |
 | 2026-12-29 | [青椒滑炒鸡柳](dishes/2026-12-29-青椒滑炒鸡柳/zh.md) | [Velveting Chicken Strips with Green Pepper](dishes/2026-12-29-青椒滑炒鸡柳/en.md) | [ピーマンと鶏むね肉の滑炒め](dishes/2026-12-29-青椒滑炒鸡柳/ja.md) |
 | 2026-04-07 | [黑椒牛小排](dishes/2026-04-07-黑椒牛小排/zh.md) | [Black Pepper Short Ribs](dishes/2026-04-07-黑椒牛小排/en.md) | [黒胡椒牛バラ肉](dishes/2026-04-07-黑椒牛小排/ja.md) |
 
