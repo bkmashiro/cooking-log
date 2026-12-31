@@ -1,0 +1,52 @@
+dish:
+  zh: 酱香肉末焖茄子土豆
+  en: Braised Ground Pork with Eggplant and Potato
+  ja: 豚ひき肉となすとじゃがいもの醤油煮
+
+date: 2026-12-30
+url_slug: 2026-12-30-braised-pork-eggplant-potato
+base_servings: 2
+category: main
+tags: [chinese, pork, eggplant, potato, one-pot, make-ahead]
+
+ingredients:
+  - name: { zh: 猪肉末, en: Ground pork, ja: 豚ひき肉 }
+    amount: 200
+    unit: g
+    scale: linear
+  - name: { zh: 茄子, en: Eggplant, ja: なす }
+    amount: 2
+    unit: 根
+    scale: linear
+  - name: { zh: 土豆, en: Potato, ja: じゃがいも }
+    amount: 2
+    unit: 个
+    scale: linear
+  - name: { zh: 蒜末, en: Minced garlic, ja: にんにくみじん切り }
+    amount: 4
+    unit: 瓣
+    scale: linear
+  - name: { zh: 生抽, en: Light soy sauce, ja: 薄口醤油 }
+    amount: 1.5
+    unit: tbsp
+    scale: linear
+  - name: { zh: 老抽, en: Dark soy sauce, ja: 老抽 }
+    amount: 0.5
+    unit: tbsp
+    scale: linear
+  - name: { zh: 蚝油, en: Oyster sauce, ja: オイスターソース }
+    amount: 1
+    unit: tbsp
+    scale: linear
+  - name: { zh: 盐, en: Salt, ja: 塩 }
+    amount: 1
+    unit: tsp
+    scale: linear
+  - name: { zh: 食用油, en: Cooking oil, ja: サラダ油 }
+    amount: 1.5
+    unit: tbsp
+    scale: linear
+  - name: { zh: 热水, en: Hot water, ja: 熱湯 }
+    amount: 250
+    unit: ml
+    scale: linear
