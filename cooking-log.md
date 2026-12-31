@@ -4,6 +4,7 @@
 
 | 日期 Date | 中文 | English | 日本語 |
 |-----------|------|---------|--------|
+| 2026-12-30 | [虾仁滑蛋](dishes/2026-12-30-虾仁滑蛋/zh.md) | [Silky Scrambled Eggs with Shrimp](dishes/2026-12-30-虾仁滑蛋/en.md) | [エビとふんわり卵の炒め物](dishes/2026-12-30-虾仁滑蛋/ja.md) |
 | 2026-12-29 | [番茄豆腐菌菇肥牛煲](dishes/2026-12-29-番茄豆腐菌菇肥牛煲/zh.md) | [Tomato Tofu Mushroom Beef Hot Pot](dishes/2026-12-29-番茄豆腐菌菇肥牛煲/en.md) | [トマトと豆腐ときのこの牛肉鍋](dishes/2026-12-29-番茄豆腐菌菇肥牛煲/ja.md) |
 | 2026-12-29 | [白灼菜心](dishes/2026-12-29-白灼菜心/zh.md) | [Blanched Choy Sum with Garlic Soy Sauce](dishes/2026-12-29-白灼菜心/en.md) | [菜心の白灼（にんにく醤油がけ）](dishes/2026-12-29-白灼菜心/ja.md) |
 | 2026-12-29 | [青椒滑炒鸡柳](dishes/2026-12-29-青椒滑炒鸡柳/zh.md) | [Velveting Chicken Strips with Green Pepper](dishes/2026-12-29-青椒滑炒鸡柳/en.md) | [ピーマンと鶏むね肉の滑炒め](dishes/2026-12-29-青椒滑炒鸡柳/ja.md) |

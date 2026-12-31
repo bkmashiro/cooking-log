@@ -1,0 +1,44 @@
+dish:
+  zh: 虾仁滑蛋
+  en: Silky Scrambled Eggs with Shrimp
+  ja: エビとふんわり卵の炒め物
+
+date: 2026-12-30
+url_slug: 2026-12-30-silky-scrambled-eggs-shrimp
+base_servings: 2
+category: main
+tags: [chinese, shrimp, eggs, stir-fry, quick]
+
+ingredients:
+  - name: { zh: 虾仁, en: Peeled shrimp, ja: むきエビ }
+    amount: 200
+    unit: g
+    scale: linear
+  - name: { zh: 鸡蛋, en: Eggs, ja: 卵 }
+    amount: 4
+    unit: 个
+    scale: linear
+  - name: { zh: 小葱, en: Scallions, ja: 小ねぎ }
+    amount: 1
+    unit: 根
+    scale: linear
+  - name: { zh: 淀粉, en: Cornstarch, ja: 片栗粉 }
+    amount: 1
+    unit: tbsp
+    scale: linear
+  - name: { zh: 清水, en: Water, ja: 水 }
+    amount: 2
+    unit: tbsp
+    scale: linear
+  - name: { zh: 白胡椒粉, en: White pepper, ja: 白こしょう }
+    amount: 0.5
+    unit: tsp
+    scale: linear
+  - name: { zh: 盐, en: Salt, ja: 塩 }
+    amount: 0.75
+    unit: tsp
+    scale: linear
+  - name: { zh: 食用油, en: Cooking oil, ja: サラダ油 }
+    amount: 1.5
+    unit: tbsp
+    scale: linear
