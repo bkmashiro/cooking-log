@@ -1,0 +1,48 @@
+dish:
+  zh: 醋溜大白菜
+  en: Vinegar-Braised Crisp Napa Cabbage
+  ja: 白菜の甘酢強火炒め
+
+date: 2026-12-30
+url_slug: 2026-12-30-vinegar-napa-cabbage
+base_servings: 2
+category: vegetables
+tags: [chinese, vegetables, cabbage, stir-fry, quick]
+
+ingredients:
+  - name: { zh: 大白菜, en: Napa cabbage, ja: 白菜 }
+    amount: 400
+    unit: g
+    scale: linear
+  - name: { zh: 蒜片, en: Sliced garlic, ja: にんにく薄切り }
+    amount: 3
+    unit: 瓣
+    scale: linear
+  - name: { zh: 干辣椒, en: Dried chilies, ja: 乾燥唐辛子 }
+    amount: 2
+    unit: 个
+    scale: linear
+  - name: { zh: 陈醋, en: Aged black vinegar, ja: 黒酢 }
+    amount: 2
+    unit: tbsp
+    scale: linear
+  - name: { zh: 生抽, en: Light soy sauce, ja: 薄口醤油 }
+    amount: 1
+    unit: tbsp
+    scale: linear
+  - name: { zh: 白糖, en: Sugar, ja: 砂糖 }
+    amount: 1
+    unit: tsp
+    scale: linear
+  - name: { zh: 淀粉, en: Cornstarch, ja: 片栗粉 }
+    amount: 0.5
+    unit: tsp
+    scale: linear
+  - name: { zh: 盐, en: Salt, ja: 塩 }
+    amount: 0.5
+    unit: tsp
+    scale: linear
+  - name: { zh: 食用油, en: Cooking oil, ja: サラダ油 }
+    amount: 1.5
+    unit: tbsp
+    scale: linear
