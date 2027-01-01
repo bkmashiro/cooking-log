@@ -1,0 +1,40 @@
+dish:
+  zh: 清蒸鲈鱼
+  en: Steamed Sea Bass with Ginger and Scallion
+  ja: スズキの中華風ねぎしょうが蒸し
+
+date: 2026-12-31
+url_slug: 2026-12-31-steamed-sea-bass
+base_servings: 2
+category: seafood
+tags: [chinese, cantonese, fish, steamed, quick]
+
+ingredients:
+  - name: { zh: 鲈鱼（或厚切鱼柳）, en: Sea bass (or thick fillet), ja: スズキ（または厚切り切り身） }
+    amount: 450
+    unit: g
+    scale: linear
+  - name: { zh: 大葱（或小葱）, en: Scallions, ja: 長ねぎ（または小ねぎ） }
+    amount: 2
+    unit: 根
+    scale: linear
+  - name: { zh: 生姜, en: Ginger, ja: しょうが }
+    amount: 1
+    unit: 块
+    scale: linear
+  - name: { zh: 红椒丝, en: Red pepper julienne, ja: 赤唐辛子細切り }
+    amount: 0.5
+    unit: 个
+    scale: linear
+  - name: { zh: 蒸鱼豉油, en: Steamed fish soy sauce, ja: 蒸し魚用醤油 }
+    amount: 2
+    unit: tbsp
+    scale: linear
+  - name: { zh: 料酒, en: Shaoxing wine, ja: 紹興酒 }
+    amount: 1
+    unit: tbsp
+    scale: linear
+  - name: { zh: 食用油, en: Cooking oil, ja: サラダ油 }
+    amount: 1.5
+    unit: tbsp
+    scale: linear
