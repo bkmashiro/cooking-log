@@ -1,0 +1,40 @@
+dish:
+  zh: 清炒荷兰豆胡萝卜
+  en: Quick Stir-Fried Snow Peas and Carrots
+  ja: 絹さやとにんじんのさっぱり炒め
+
+date: 2026-12-31
+url_slug: 2026-12-31-stir-fried-snow-peas-carrots
+base_servings: 2
+category: vegetables
+tags: [chinese, vegetables, stir-fry, quick, vegetarian]
+
+ingredients:
+  - name: { zh: 荷兰豆, en: Snow peas, ja: 絹さや }
+    amount: 200
+    unit: g
+    scale: linear
+  - name: { zh: 胡萝卜, en: Carrot, ja: にんじん }
+    amount: 0.5
+    unit: 根
+    scale: linear
+  - name: { zh: 蒜片, en: Sliced garlic, ja: にんにく薄切り }
+    amount: 3
+    unit: 瓣
+    scale: linear
+  - name: { zh: 盐, en: Salt, ja: 塩 }
+    amount: 0.75
+    unit: tsp
+    scale: linear
+  - name: { zh: 淀粉, en: Cornstarch, ja: 片栗粉 }
+    amount: 0.5
+    unit: tsp
+    scale: linear
+  - name: { zh: 清水, en: Water, ja: 水 }
+    amount: 1
+    unit: tbsp
+    scale: linear
+  - name: { zh: 食用油, en: Cooking oil, ja: サラダ油 }
+    amount: 1
+    unit: tbsp
+    scale: linear

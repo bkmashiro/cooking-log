@@ -4,6 +4,7 @@
 
 | 日期 Date | 中文 | English | 日本語 |
 |-----------|------|---------|--------|
+| 2026-12-31 | [清炒荷兰豆胡萝卜](dishes/2026-12-31-清炒荷兰豆胡萝卜/zh.md) | [Quick Stir-Fried Snow Peas and Carrots](dishes/2026-12-31-清炒荷兰豆胡萝卜/en.md) | [絹さやとにんじんのさっぱり炒め](dishes/2026-12-31-清炒荷兰豆胡萝卜/ja.md) |
 | 2026-12-31 | [清蒸鲈鱼](dishes/2026-12-31-清蒸鲈鱼/zh.md) | [Steamed Sea Bass with Ginger and Scallion](dishes/2026-12-31-清蒸鲈鱼/en.md) | [スズキの中華風ねぎしょうが蒸し](dishes/2026-12-31-清蒸鲈鱼/ja.md) |
 | 2026-12-30 | [虾仁滑蛋](dishes/2026-12-30-虾仁滑蛋/zh.md) | [Silky Scrambled Eggs with Shrimp](dishes/2026-12-30-虾仁滑蛋/en.md) | [エビとふんわり卵の炒め物](dishes/2026-12-30-虾仁滑蛋/ja.md) |
 | 2026-12-30 | [酱香肉末焖茄子土豆](dishes/2026-12-30-酱香肉末焖茄子土豆/zh.md) | [Braised Ground Pork with Eggplant and Potato](dishes/2026-12-30-酱香肉末焖茄子土豆/en.md) | [豚ひき肉となすとじゃがいもの醤油煮](dishes/2026-12-30-酱香肉末焖茄子土豆/ja.md) |
