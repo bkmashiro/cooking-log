@@ -1,0 +1,48 @@
+dish:
+  zh: 山药玉米排骨汤
+  en: Chinese Yam and Corn Pork Rib Soup
+  ja: 山芋ととうもろこしのスペアリブスープ
+
+date: 2026-12-31
+url_slug: 2026-12-31-yam-corn-pork-rib-soup
+base_servings: 3
+category: soup
+tags: [chinese, pork, ribs, soup, one-pot, make-ahead]
+
+ingredients:
+  - name: { zh: 猪排骨, en: Pork ribs, ja: 豚スペアリブ }
+    amount: 450
+    unit: g
+    scale: linear
+  - name: { zh: 铁棍山药, en: Chinese yam, ja: 長芋（鉄棍山芋） }
+    amount: 250
+    unit: g
+    scale: linear
+  - name: { zh: 甜玉米, en: Sweet corn, ja: とうもろこし }
+    amount: 1
+    unit: 根
+    scale: linear
+  - name: { zh: 生姜, en: Ginger, ja: しょうが }
+    amount: 5
+    unit: 片
+    scale: linear
+  - name: { zh: 料酒, en: Shaoxing wine, ja: 紹興酒 }
+    amount: 1.5
+    unit: tbsp
+    scale: linear
+  - name: { zh: 盐, en: Salt, ja: 塩 }
+    amount: 1.25
+    unit: tsp
+    scale: linear
+  - name: { zh: 小葱, en: Scallions, ja: 小ねぎ }
+    amount: 1
+    unit: 根
+    scale: linear
+  - name: { zh: 枸杞（可选）, en: Goji berries (optional), ja: クコの実（お好みで） }
+    amount: 1
+    unit: tbsp
+    scale: linear
+  - name: { zh: 热水, en: Boiling water, ja: 熱湯 }
+    amount: 1200
+    unit: ml
+    scale: linear
