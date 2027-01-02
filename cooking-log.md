@@ -6,6 +6,7 @@
 |-----------|------|---------|--------|
 | 2027-01-01 | [凉拌菠菜花生米](dishes/2027-01-01-凉拌菠菜花生米/zh.md) | [Spinach and Roasted Peanut Salad](dishes/2027-01-01-凉拌菠菜花生米/en.md) | [ほうれん草とピーナッツの中華和え](dishes/2027-01-01-凉拌菠菜花生米/ja.md) |
 | 2027-01-01 | [杏鲍菇黑椒牛肉粒](dishes/2027-01-01-杏鲍菇黑椒牛肉粒/zh.md) | [Black Pepper Beef Cubes with King Oyster Mushrooms](dishes/2027-01-01-杏鲍菇黑椒牛肉粒/en.md) | [牛肉とエリンギの黒胡椒サイコロ炒め](dishes/2027-01-01-杏鲍菇黑椒牛肉粒/ja.md) |
+| 2027-01-01 | [香菇板栗焖鸡腿](dishes/2027-01-01-香菇板栗焖鸡腿/zh.md) | [Braised Chicken Thighs with Shiitake and Chestnuts](dishes/2027-01-01-香菇板栗焖鸡腿/en.md) | [鶏もも肉と干し椎茸と栗の旨煮](dishes/2027-01-01-香菇板栗焖鸡腿/ja.md) |
 | 2026-12-31 | [山药玉米排骨汤](dishes/2026-12-31-山药玉米排骨汤/zh.md) | [Chinese Yam and Corn Pork Rib Soup](dishes/2026-12-31-山药玉米排骨汤/en.md) | [山芋ととうもろこしのスペアリブスープ](dishes/2026-12-31-山药玉米排骨汤/ja.md) |
 | 2026-12-31 | [清炒荷兰豆胡萝卜](dishes/2026-12-31-清炒荷兰豆胡萝卜/zh.md) | [Quick Stir-Fried Snow Peas and Carrots](dishes/2026-12-31-清炒荷兰豆胡萝卜/en.md) | [絹さやとにんじんのさっぱり炒め](dishes/2026-12-31-清炒荷兰豆胡萝卜/ja.md) |
 | 2026-12-31 | [清蒸鲈鱼](dishes/2026-12-31-清蒸鲈鱼/zh.md) | [Steamed Sea Bass with Ginger and Scallion](dishes/2026-12-31-清蒸鲈鱼/en.md) | [スズキの中華風ねぎしょうが蒸し](dishes/2026-12-31-清蒸鲈鱼/ja.md) |

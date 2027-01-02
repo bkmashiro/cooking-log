@@ -1,0 +1,52 @@
+dish:
+  zh: 香菇板栗焖鸡腿
+  en: Braised Chicken Thighs with Shiitake and Chestnuts
+  ja: 鶏もも肉と干し椎茸と栗の旨煮
+
+date: 2027-01-01
+url_slug: 2027-01-01-braised-chicken-shiitake-chestnuts
+base_servings: 2
+category: main
+tags: [chinese, chicken, mushroom, chestnut, braise, one-pot, make-ahead]
+
+ingredients:
+  - name: { zh: 鸡腿肉（带骨或去骨）, en: Chicken thighs, ja: 鶏もも肉 }
+    amount: 450
+    unit: g
+    scale: linear
+  - name: { zh: 干香菇, en: Dried shiitake mushrooms, ja: 干し椎茸 }
+    amount: 8
+    unit: 朵
+    scale: linear
+  - name: { zh: 熟板栗仁, en: Peeled roasted chestnuts, ja: むき甘栗 }
+    amount: 150
+    unit: g
+    scale: linear
+  - name: { zh: 生姜, en: Ginger, ja: しょうが }
+    amount: 4
+    unit: 片
+    scale: linear
+  - name: { zh: 生抽, en: Light soy sauce, ja: 薄口醤油 }
+    amount: 2
+    unit: tbsp
+    scale: linear
+  - name: { zh: 老抽, en: Dark soy sauce, ja: 老抽 }
+    amount: 0.5
+    unit: tbsp
+    scale: linear
+  - name: { zh: 蚝油, en: Oyster sauce, ja: オイスターソース }
+    amount: 1
+    unit: tbsp
+    scale: linear
+  - name: { zh: 料酒, en: Shaoxing wine, ja: 紹興酒 }
+    amount: 1.5
+    unit: tbsp
+    scale: linear
+  - name: { zh: 冰糖（或白糖）, en: Rock sugar or sugar, ja: 氷砂糖（または砂糖） }
+    amount: 1
+    unit: tsp
+    scale: linear
+  - name: { zh: 香菇泡发水（过滤）, en: Strained shiitake soaking liquid, ja: 椎茸の戻し汁（濾したもの） }
+    amount: 350
+    unit: ml
+    scale: linear
