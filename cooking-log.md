@@ -4,6 +4,7 @@
 
 | 日期 Date | 中文 | English | 日本語 |
 |-----------|------|---------|--------|
+| 2027-01-01 | [杏鲍菇黑椒牛肉粒](dishes/2027-01-01-杏鲍菇黑椒牛肉粒/zh.md) | [Black Pepper Beef Cubes with King Oyster Mushrooms](dishes/2027-01-01-杏鲍菇黑椒牛肉粒/en.md) | [牛肉とエリンギの黒胡椒サイコロ炒め](dishes/2027-01-01-杏鲍菇黑椒牛肉粒/ja.md) |
 | 2026-12-31 | [山药玉米排骨汤](dishes/2026-12-31-山药玉米排骨汤/zh.md) | [Chinese Yam and Corn Pork Rib Soup](dishes/2026-12-31-山药玉米排骨汤/en.md) | [山芋ととうもろこしのスペアリブスープ](dishes/2026-12-31-山药玉米排骨汤/ja.md) |
 | 2026-12-31 | [清炒荷兰豆胡萝卜](dishes/2026-12-31-清炒荷兰豆胡萝卜/zh.md) | [Quick Stir-Fried Snow Peas and Carrots](dishes/2026-12-31-清炒荷兰豆胡萝卜/en.md) | [絹さやとにんじんのさっぱり炒め](dishes/2026-12-31-清炒荷兰豆胡萝卜/ja.md) |
 | 2026-12-31 | [清蒸鲈鱼](dishes/2026-12-31-清蒸鲈鱼/zh.md) | [Steamed Sea Bass with Ginger and Scallion](dishes/2026-12-31-清蒸鲈鱼/en.md) | [スズキの中華風ねぎしょうが蒸し](dishes/2026-12-31-清蒸鲈鱼/ja.md) |
