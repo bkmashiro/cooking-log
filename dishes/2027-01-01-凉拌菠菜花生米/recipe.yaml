@@ -1,0 +1,44 @@
+dish:
+  zh: 凉拌菠菜花生米
+  en: Spinach and Roasted Peanut Salad
+  ja: ほうれん草とピーナッツの中華和え
+
+date: 2027-01-01
+url_slug: 2027-01-01-spinach-peanut-salad
+base_servings: 2
+category: vegetables
+tags: [chinese, vegetables, spinach, peanut, salad, quick, vegetarian]
+
+ingredients:
+  - name: { zh: 菠菜, en: Spinach, ja: ほうれん草 }
+    amount: 300
+    unit: g
+    scale: linear
+  - name: { zh: 熟花生米, en: Roasted peanuts, ja: ローストピーナッツ }
+    amount: 40
+    unit: g
+    scale: linear
+  - name: { zh: 蒜末, en: Minced garlic, ja: にんにくみじん切り }
+    amount: 2
+    unit: 瓣
+    scale: linear
+  - name: { zh: 生抽, en: Light soy sauce, ja: 薄口醤油 }
+    amount: 1.5
+    unit: tbsp
+    scale: linear
+  - name: { zh: 陈醋, en: Aged black vinegar, ja: 黒酢 }
+    amount: 1
+    unit: tbsp
+    scale: linear
+  - name: { zh: 白糖, en: Sugar, ja: 砂糖 }
+    amount: 0.5
+    unit: tsp
+    scale: linear
+  - name: { zh: 香油, en: Sesame oil, ja: ごま油 }
+    amount: 1
+    unit: tsp
+    scale: linear
+  - name: { zh: 盐, en: Salt, ja: 塩 }
+    amount: 0.5
+    unit: tsp
+    scale: linear
